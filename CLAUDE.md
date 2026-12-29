@@ -23,56 +23,59 @@ This file gives Claude full context about the WorkDesk app so any new chat sessi
 
 ## Current UI (Oct 2026 redesign) — READ THIS FIRST
 
+**Where notes below mention Fair copy, Azure, the glow, blue, coral, hues, the ring, the logo bar or a labelled nav, the Pulse section wins.**
+
 **Status:** all eight app pages (Home, Add, Calendar, Projects, Report, Help, Backup, Ideas) were rebuilt on one shared component layer. Where the older sections further down (Design System, Navigation Structure, Key Features markup details, Known Issues #16) describe the retired themes, the Alive layer, the top nav bar, the colour picker or old class names, **this section wins**. The lower sections are still the reference for data model, Firestore, gamification, duplicate detection, report maths and other logic — none of that changed.
 
 **Goal the user set:** "doesn't look cluttered at all and should look clean and pleasant to viewers." One idea per row, folds for anything secondary, no decoration that doesn't carry meaning.
 
-### Look: two themes plus Auto
+### Look: Pulse, one look in Light and Dark (Dec 2026)
 
-| | Fair copy (light) | Azure (dark) |
-|---|---|---|
-| Class on `<html>` | `theme-light` (also the `:root` default, so first paint is never unstyled) | `theme-dark` |
-| Font | Hanken Grotesk | Plus Jakarta Sans (400–800) |
-| Surfaces | paper `#FFFFFF`, mist `#F5F7FA`, rule `#E3E7EE` | midnight page `#00000C`, navy cards and sheets `--bg2 #171D3D`, chips and off-toggles `--bg3 #222A52`, no shadows |
-| Text | ink `#1F2B47`, pencil `#5C6883` | `#FFFFFF`, `--text2 #A9B2D6`, `--text3 #8590BC`; text that sits on the glow is `#E6EDFF` |
-| Accent | ink (no accent colour) | `--blue #2F6FE0` for fills that carry white text, `--neon #5C93F5` for text, icons and strokes on navy |
-| Late | red-pen `#D4332B` — **red only ever means late** | coral `--late #FF9E8F` — **coral only ever means late** |
-| Project colour | `--hue-blue #2F6FED`, `--hue-amber #C77D0A`, `--hue-fern #2E9A6B`, `--hue-violet #7A5AE0` — **glyphs and dots only** | all four `--hue-*` equal `#A9B2D6` (colour is dropped; shape and position carry meaning) |
-| The one loud thing | none | the blue glow at the top of the page and the glass hero that shares its light source |
+The user sent a fitness-app screenshot, saw before/after boards and said "Awesome. Implement this change." It replaced Fair copy (light) and Azure (dark). Grey canvas, white cards and pills, thin numerals, a dotted number with a pie at the top of a page, and a floating bar of solid icons.
 
-Design rules that follow from this: **shape is status** (the four glyphs), **colour is project** (Light), **red (Light) / coral (Dark) is only "late"**, **blue (Dark) means "you can act on this" or "this is selected"**. Don't add a new accent colour, and never use a project hue as a fill or text colour.
+| Token (`css/themes.css`) | Light | Dark | Use |
+|---|---|---|---|
+| `--bg` | `#E3E1E6` | `#17191C` | canvas, and the background of sheets |
+| `--card` (= `--bg2`) | `#FBFAFD` | `#26292E` | every card, pill, field |
+| `--bg3` / `--mid` | `#EDEBF0` / `#C8C6CC` | `#363A41` / `#43474F` | quiet fill on a card / the grey tile |
+| `--text` / `--text2` | `#2C3035` / `#5B5F66` | `#F1EFF4` / `#B0B2B9` | |
+| `--hot` | `#FF4A1F` | same | icons, pies, marks. **Never small text or behind it** |
+| `--fill` | `#DD3707` | same | orange blocks with white text (4.5:1; the brighter orange fails) |
+| `--late` | `#B32B03` | `#FF8E70` | orange as text |
+| `--sel` / `--on-sel` | slate / white | near-white / charcoal | selected pill, chip, switch, segment |
+| `--slab` | `#2C3035` | `#2F333A` | the floating bar |
 
-**Azure, in one paragraph (Oct 2026):** `html.theme-dark body` is transparent over a 400px `body::before` radial glow (brightest at the top right, `radial-gradient(110% 100% at 88% 0%, …)`). Home's summary is a glass hero (`.wd-prog`): "2 of 9 done" with a 44px numeral, one status line and a bar per task. At the foot of Home sit four round blue quick actions (`.wd-qa-b`: Focus timer, Quick notes, Plan week, Ideas, wired by `quickAction()` in `index.html`). Task groups are one navy card each (`.wd-tasks`, radius 24; `.flat` is the borderless variant inside Team's member rows) with the status glyph leading each row. The bottom bar is docked full-width with a blue marker over the active page. Selected tabs, chips and folds are blue; on the glow itself selected filter chips are white because blue would vanish. Projects shows two stat cards (`.prj-stat`: Done and In progress, a pale-yellow `#F1EE9F` track, blue fill and a % pill). All the extra hero/stat/quick-action markup is `display:none` outside `html.theme-dark`, so Light renders exactly as before.
+Rules:
+- **One orange block per screen**, for the thing that matters most: Home the started task, Add and the task sheet the main button, Projects the project with most late work, Report on-time delivery, Calendar today.
+- **Late is orange too, so it always says "late" or "delayed" in words.** Red is gone. Project colours are gone (all `--hue-*` equal `--text`); status is still shape.
+- **`css/ui.css` never names a theme.** Light and Dark differ in tokens only. `html:root .x` just raises the weight above an older `.x` rule. If something needs a different colour in Dark, add a token.
+- Page head: `header.wd-top` with a dark pill (`.wd-pg`, the page's `h1`) because the bar has no labels, round buttons and the avatar on the right. Home shows Mine / Team there. The logo is no longer in the app; it is on the splash and the app icon.
+- `heroHTML(big, pct, nums, label)` and `pieHTML(pct, size)` in `js/pulse.js` replace the ring. They sit in a new file on purpose: browsers keep a JS file for up to 10 minutes, and a page that imports a name an old `ui.js` lacks shows nothing at all. **New exports go in a new file, or ship one release before the page that needs them.** The dotted font (`fonts/doto-digits.woff2`) holds **only digits, `/` and `%`**.
+- Fonts are self-hosted in `fonts/` (Roboto variable Latin and Doto, both OFL). No Google Fonts request any more.
+- Tiles: `.wd-bento` > `.wd-tile` (`.hot`, `.pill`, `.mid`). Lists: a caps label (`.wd-gh`, `.rpt-h2`, `.wd-lab`) and one card. In sheets wrap rows in `.wd-card` or `.wd-rows`.
+- Bottom bar: `nav.wd-nav`, five filled icons, no labels (the approved picture), each with `aria-label` and `title`. Order unchanged. On a phone lying on its side it moves to the right edge (`max-height: 500px`).
+- Appearance is Light / Dark / Auto in `localStorage.wd_mode`; `theme.js` keeps `<meta name="theme-color">` in step.
+- **Icon:** a pie on a desk line on slate. `icon-mark.svg` (splash, player cards), `favicon.svg` (heavier), PNGs exported from the same glyph, maskables at 88%. Links carry `?v=2`; raise it if the artwork changes.
 
-- Appearance is **Light / Dark / Auto**, stored in `localStorage.wd_mode`. `js/theme.js` migrates the legacy `wd_theme` once (old dark themes → dark, everything else → light) and then deletes it. The six old themes and "Run of show" are retired; `themes.css` is now ~240 lines defining only these two skins plus token re-pointing for the legacy components still in `style.css`.
-- Fonts come from the `@import` at the top of `themes.css`. Load order on every page: `style.css` → `themes.css` → `ui.css`.
-- `<meta name="theme-color">` is kept in sync by `theme.js` when the resolved theme changes. `manifest.json` `theme_color` and `background_color` are both Azure's page `#00000C` (a manifest can't follow the theme, and the icon is built for the dark canvas).
+**Home:** dotted "2/9" (label "2 of 9 done this week"), Done / Left / Today, then tiles: *Doing now* (the first started task; its circle, class `live`, ticks it and ripples), *Late* (scrolls to the late group), *To plan* (opens the plan sheet; replaces the nudge). More started tasks go to an *Also in progress* group. Easter eggs: tap the date 3 times for cards, the clocks 5 times for Snake.
 
-**Brand: the Desk ring (Oct 2026).** The icon is a progress ring (the same ring Home draws) resting on a desk line, on the Azure glow gradient, so the icon and the dark theme share one light source. One glyph, three tunings, all in `icons/`:
+**Calendar follows the screen:** landscape (names in the days) from 700px wide, portrait below; from 1000px Coming up and the year sit beside the month. The round button by the arrows overrides it (`viewPick`) until the screen crosses 700px; nothing is saved and the old `calView` key is deleted, because a saved choice would fight the screen. Landscape on a narrow phone scrolls sideways and starts at today. `manifest.json` `orientation` is now `any`: it was `portrait-primary`, which stopped the installed app from turning at all.
 
-| File | Use |
-|---|---|
-| `icon-mark.svg` | Rounded tile. The app-bar mark (`img.wd-mark`) and the splash |
-| `favicon.svg`, `favicon.ico` (16/32/48), `favicon-16/32.png` | Browser tab. Heavier strokes than the mark so the ring survives 16px |
-| `icon-192.png`, `icon-512.png` | Manifest `any`. Rounded, transparent corners |
-| `maskable-192.png`, `maskable-512.png` | Manifest `maskable`. Full bleed square, glyph scaled to 88% so it sits inside the 80% safe circle |
-| `apple-touch-icon.png` | 180px full-bleed square. iOS rounds it itself |
-
-The app-bar lockup is `a.wd-brand` > `img.wd-mark` + `span.wd-name` (`<b>Work</b><i>Desk</i>`), set in Plus Jakarta Sans 800 / 500 so it is live text, crisp in both themes, and needs no filter or blend mode. "Desk" is `#2B66D8` in Light (4.8:1 on the mist pages, 5.3:1 on white) and the pale `#E6EDFF` in Dark, because blue text would fall under 4.5:1 on the glow. On Home the anchor keeps `id="nav-brand-tap"` (the five-tap Snake egg). To change the artwork, edit the glyph in one place and re-export every size from it; don't hand-edit a PNG. Every app page carries the same three head links (`favicon.ico`, `favicon.svg`, `apple-touch-icon.png`).
+**Projects:** tiles (two across, four from 1000px), Combine is a button under them.
 
 ### Shared layer (the files you'll actually edit)
 
 | File | Role |
 |---|---|
-| `css/ui.css` (~1000 lines) | All `wd-*` components (page frame, tabs, segmented control, summary line + ring, groups and task rows, folds `.wd-disc`, bottom nav `.wd-nav`, sheets, buttons, chips, forms, skeleton) plus one clearly banner-commented block per page: Calendar, Report (`.rpt-*`, **reused by Projects/Ideas/Backup**), Projects (`.prj-*`, merge sheet `.mg-*`), Help (`.hlp-*`), Backup (`.bk-*`), Ideas (`.idea*`). Add new page CSS as a new banner block at the bottom, not in the pages. |
-| `js/ui.js` | Pure helpers, no Firebase: `esc`, `initials`, `ICON`, `glyphSVG(status,size)`, `STATUS_LABEL`, `ringHTML(pct,size,stroke,label)` (draws no foreground arc at 0%), `openSheet/closeSheet/sheetBody`, `showUndo(msg,onUndo,ms)`, `showNote`, `profileSheetHTML/openProfileSheet`, date helpers (`localDateStr`, `dateFromStr`, `dayDiff`, `dueLabel`, `shortDate`, `longDate`, `dayMonth`), `projHue(name)`, `urgencyClass(status,due)`, `PRIO_ORDER/PRIO_LABEL`, `othersText`. |
+| `css/ui.css` (~1400 lines, the look is the PULSE block near the end) | All `wd-*` components (page frame, tabs, segmented control, summary line + ring, groups and task rows, folds `.wd-disc`, bottom nav `.wd-nav`, sheets, buttons, chips, forms, skeleton) plus one clearly banner-commented block per page: Calendar, Report (`.rpt-*`, **reused by Projects/Ideas/Backup**), Projects (`.prj-*`, merge sheet `.mg-*`), Help (`.hlp-*`), Backup (`.bk-*`), Ideas (`.idea*`). Add new page CSS as a new banner block at the bottom, not in the pages. |
+| `js/ui.js` | Pure helpers, no Firebase: `esc`, `initials`, `ICON`, `glyphSVG(status,size)`, `STATUS_LABEL`, `openSheet/closeSheet/sheetBody`, `showUndo(msg,onUndo,ms)`, `showNote`, `profileSheetHTML/openProfileSheet`, date helpers (`localDateStr`, `dateFromStr`, `dayDiff`, `dueLabel`, `shortDate`, `longDate`, `dayMonth`), `projHue(name)`, `urgencyClass(status,due)`, `PRIO_ORDER/PRIO_LABEL`, `othersText`. |
 | `js/shell.js` | `initShell()` — used by every page except Home: theme, audio, avatar initials on `#me-btn`, and the profile sheet (Sound toggle, Ideas, Help, Backup and restore). |
 | `js/theme.js` | Mode storage and resolution (`getMode/setMode/resolvedTheme/initTheme/onThemeChange`, `appearanceControlHTML`). `toggleThemePanel` is still exported only because Home's import list names it. |
 | `css/style.css` | Legacy component CSS. Kept because the easter-egg game pages and a few legacy classes still depend on it. Don't extend it. |
 
-**Page chrome (every page):** `header.wd-appbar` (logo → Home, avatar button `#me-btn`) and the bottom `nav.wd-nav` with five items — **Home / Add / Calendar / Projects / Report**. Ideas, Help and Backup are no longer in the nav; they live in the avatar's profile sheet. The old top nav bar, 💡 FAB and 🎮 hint icon are gone.
+**Page chrome (every page):** `header.wd-top` (page pill, round buttons, avatar `#me-btn`) and the bottom `nav.wd-nav` with five items — **Home / Add / Calendar / Projects / Report**. Ideas, Help and Backup are no longer in the nav; they live in the avatar's profile sheet. The old top nav bar, 💡 FAB and 🎮 hint icon are gone.
 
-### Simpler (Dec 2026) — wins over the page notes below where they differ
+### Simpler (Dec 2026) — behaviour; wins over the page notes below, Pulse wins over it on looks
 
 From a design critique whose before/after boards the user approved ("Implement the changes suggested"). The rule behind all of it: **say what is late, show progress instead of capacity, one main action per screen, fold the rest.**
 
@@ -107,18 +110,18 @@ From a design critique whose before/after boards the user approved ("Implement t
 ### Conventions and gotchas
 
 1. **`[hidden]` is overridden by any class that sets `display:flex/grid`.** Every such component needs its own `.cls[hidden]{display:none}` rule. This bit us repeatedly (chip rows, folds, sheets).
-2. **Light-theme fold stacking:** consecutive `.wd-disc` rows are tightened into one run of hairlines with `html.theme-light … { margin-top:0 }`. If a new fold sits next to existing ones, add its sibling selector to that rule, and add a `tight` class when it follows a fold (see `renderPanel` in Projects). When overriding in a page block, match the specificity (`html.theme-light body.proj-wide …`) or the light rule will beat you.
+2. *(Retired: light-theme fold stacking. Folds are cards in both tones now.)*
 3. **Don't style by `:first-of-type` for these sections** — it never matched; use the adjacent-sibling pattern (`.wd-sub + .hlp-fold`).
-4. **Dark mode can't use colour for state, except coral for "late".** Project hues are all one grey, so anything that was "a coloured dot" needs `currentColor` or a lightness change in dark (e.g. `.prj-late`). `--late` is the only dark-mode colour that carries meaning.
+4. **Colour never carries state alone.** Status is a shape, late is a word, the current page also has its name in the pill.
 5. **Empty states say less:** omit labels that would repeat ("No tasks yet" three times) and leave the right-hand column empty.
 6. **Skeleton first:** pages ship a `.wd-skel` block as initial HTML; real render replaces it.
-7. **Service worker:** `sw.js` (labelled v12) is pass-through — it deletes caches on activate and never serves stale files, so CSS/JS changes need **no service-worker bump**. But browsers (and GitHub Pages, ~10 min) cache `css/ui.css`, which once left a phone with the new HTML and an old stylesheet (the Create-slide sheet showed unstyled). Every page therefore links `css/ui.css?v=YYYYMMDD`: **change that date on all pages (`sed -i`) whenever you edit `ui.css`**. JS modules are fetched fresh by import and don't need it.
+7. **Service worker:** `sw.js` (labelled v12) is pass-through — it deletes caches on activate and never serves stale files, so CSS/JS changes need **no service-worker bump**. But browsers (and GitHub Pages, ~10 min) cache `css/ui.css`, which once left a phone with the new HTML and an old stylesheet (the Create-slide sheet showed unstyled). Every page therefore links `css/ui.css?v=YYYYMMDD`: **change that date on all pages (`sed -i`) whenever you edit `ui.css`**. JS modules are cached for the same 10 minutes, see the note on `js/pulse.js` in the Pulse section.
 8. **Firebase and sounds modules are the user's own** — `js/firebase.js` and `js/sounds.js` were never changed or regenerated by the redesign; every page imports them as before.
 9. **Pre-existing quirks deliberately left alone:** `recordTaskCompletion(MY_NAME)` credits the *viewer* when an admin ticks a teammate's part; `calendarEvents` is never populated on Home.
-10. **Dark task rows: one card per group, never overlapping pills.** An earlier dark skin stacked pills with a negative margin and it read as clutter on a phone. In Azure, `html.theme-dark .wd-tasks` is a single navy card (radius 24) holding the group's rows, rows are `min-height: 60px` with a two-line title clamp, and urgency is written in the due label (coral and bold when late, bold white when due today) rather than in a fill. No drop shadows. Don't reintroduce overlap or a fixed row height. Light theme rows are untouched (verified pixel-identical).
-11. **The glow and the hero share one light source.** Both are brightest at the top right; the left, where the text sits, stays at or below `#2A5CC8`. If you move one, move the other, and re-run the contrast probe: white text on the hero and `#E6EDFF` text on the glow must stay at 4.5:1 (3:1 for the 44px numeral).
-12. **Dark nav is a docked bar, not a capsule.** `html.theme-dark .wd-nav` is full width, 11.5px labels always visible, and the active item gets a blue 3px marker (`a.on::before`) and blue text. A new nav item must keep the shape SVG, then label text.
-13. **Accessibility is part of the skin, not an afterthought.** Keep these: focus ring is `--focus` (white in dark, blue in light) and field focus is a 2px ring; `html { scroll-padding-bottom: 104px }` so the fixed bar never covers a focused control; small controls get their hit area from a `::after` (`.wd-av`, `.wd-link`), never from min-height, which would change the layout; `openSheet` names the dialog (from `.wd-sheet-title`, else `SHEET_NAMES` in `ui.js`), moves focus into it, traps Tab, closes on Esc and returns focus to the opener; the page wrapper is `role="main"`; toasts are `role="status"`; Add's placeholder-only inputs carry `aria-label`; `.prj-acts` wraps so nothing scrolls sideways at 320px.
+10. **One card per group, never overlapping pills, no shadows.** An earlier skin stacked pills and it read as clutter.
+11. *(Retired: the glow and the hero.)*
+12. *(Retired: the docked bar.)*
+13. **Accessibility is part of the skin, not an afterthought.** Keep these: focus ring is `--focus` and field focus is a 2px ring; `html { scroll-padding-bottom: 116px }` so the fixed bar never covers a focused control; small controls get their hit area from a `::after` (`.wd-av`, `.wd-link`), never from min-height, which would change the layout; `openSheet` names the dialog (from `.wd-sheet-title`, else `SHEET_NAMES` in `ui.js`), moves focus into it, traps Tab, closes on Esc and returns focus to the opener; the page wrapper is `role="main"`; toasts are `role="status"`; Add's placeholder-only inputs carry `aria-label`; `.prj-acts` wraps so nothing scrolls sideways at 320px.
 
 ### Working on this UI (how it was built and checked)
 
@@ -129,7 +132,7 @@ From a design critique whose before/after boards the user approved ("Implement t
 
 - The old Home's **Follow-up** tab was not carried over. The older Home notes further down (Sprint, Known Issues #9, #12, #15, #17) describe markup that no longer exists — `myTaskCard`, `renderMyTasks`, `toggleTaskExpand`, `_animatedCards` and `_firstPaintDone` are gone; `_openEditId`/`_editDraft` remain and still protect an open edit sheet from live-sync re-renders. The Firestore and logic behaviour they describe is still valid.
 - **Easter-egg pages** (`cards.html`, `snake.html`, `quiz.html`, `space.html`) were not part of the redesign and have not been checked against the two new themes — they load `style.css` + `themes.css`, whose old theme selectors are gone.
-- Light stays Fair copy. It was kept deliberately; don't restyle it without approval, and check any shared-CSS change against it pixel-for-pixel.
+- The user approves a picture before a restyle. Pulse was approved from boards; don't change its look without one.
 - Files in this folder are only the ones that changed; `manifest.json`, `js/firebase.js`, `js/sounds.js` and the game pages stay as they are in the repo.
 
 ---
@@ -178,12 +181,13 @@ workdesk-pwa/
 ├── quiz.html           — Comms Trivia Quiz (easter egg; not part of the redesign)
 ├── space.html          — Space Defender game (easter egg; not part of the redesign)
 ├── CLAUDE.md           — This file
-├── manifest.json       — PWA manifest (Azure colours; any + maskable icons)
-├── icons/              — Desk ring: icon-mark.svg, favicon.svg/.ico/.png, icon-192/512, maskable-192/512, apple-touch-icon
+├── fonts/              — Roboto (Latin) and Doto (digits), self-hosted, with their licence
+├── manifest.json       — PWA manifest (any + maskable icons, any orientation)
+├── icons/              — Pie on a desk line: icon-mark.svg, favicon.svg/.ico/.png, icon-192/512, maskable-192/512, apple-touch-icon
 ├── sw.js               — Service worker v12 (pass-through, no caching)
 ├── css/
 │   ├── style.css       — Legacy component CSS (still needed by the game pages; don't extend)
-│   ├── themes.css      — Fair copy (light) + Azure (dark) tokens
+│   ├── themes.css      — Pulse tokens, light and dark
 │   └── ui.css          — Shared wd-* components + one block per page
 └── js/
     ├── firebase.js     — All Firestore functions and exports (user's file, untouched by the redesign)
@@ -192,6 +196,7 @@ workdesk-pwa/
     ├── slide.js        — Report "Create slide": ranking sheet, preview, PowerPoint export (PptxGenJS from jsDelivr)
     ├── theme.js        — Light / Dark / Auto mode (wd_mode)
     ├── ui.js           — Shared helpers: glyphs, rings, sheets, undo toast, dates, projHue
+    ├── pulse.js        — The pie and the dotted number (pieHTML, heroHTML)
     └── shell.js        — initShell(): theme, audio, avatar and profile sheet (all pages except Home)
 ```
 
@@ -305,15 +310,15 @@ Fires from inside `onTasksChanged`'s existing `type === 'added'` + `assignedToMe
 
 ## Themes
 
-Two only: **Fair copy** (`theme-light`) and **Azure** (`theme-dark`), chosen with Light / Dark / Auto (`wd_mode`). Tokens live in `css/themes.css`, shape and surface overrides in `css/ui.css`. Every other theme that was tried is gone; `theme.js` maps any leftover `wd_theme` value to light or dark once and deletes it.
+One look, Pulse, in Light and Dark, chosen with Light / Dark / Auto (`wd_mode`). Tokens live in `css/themes.css`; everything else in `css/ui.css`.
 
 ---
 
 ## Navigation Structure
 
 **Bottom nav (all app pages):** Home / Add / Calendar / Projects / Report (`nav.wd-nav`).  
-**Top bar (all app pages):** logo (to Home) and an avatar button. The avatar opens the profile sheet: Appearance (Light / Dark / Auto), Sound, **Ideas**, **Help**, **Backup and restore**. Home's sheet adds Focus timer, Quick notes, Task notifications and, for admins, Post an announcement.  
-**Games:** type `snake`, `quiz` or `space` in Home's search, or tap the logo 5× for Snake.
+**Top bar (all app pages):** the page's name in a pill, round buttons, and an avatar button. The avatar opens the profile sheet: Appearance (Light / Dark / Auto), Sound, **Ideas**, **Help**, **Backup and restore**. Home's sheet adds Focus timer, Quick notes, Task notifications and, for admins, Post an announcement.  
+**Games:** type `snake`, `quiz` or `space` in Home's search, or tap the clocks 5× for Snake.
 
 ---
 

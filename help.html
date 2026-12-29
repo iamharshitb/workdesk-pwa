@@ -7,31 +7,26 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WorkDesk — Help</title>
-<link rel="icon" href="icons/favicon.ico" sizes="32x32 48x48">
-<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/favicon.ico?v=2" sizes="32x32 48x48">
+<link rel="icon" href="icons/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.json">
 <script>/* set the skin before first paint (js/theme.js owns the rest) */(function(){var c='theme-light';try{var m=localStorage.getItem('wd_mode')||'auto';if(m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))c='theme-dark';}catch(e){}document.documentElement.classList.add(c);})();</script>
 <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/themes.css">
-<link rel="stylesheet" href="css/ui.css?v=20261230">
+<link rel="stylesheet" href="css/themes.css?v=20261231">
+<link rel="stylesheet" href="css/ui.css?v=20261231">
 </head>
 <body>
 <div class="wd-page" id="main" role="main">
-  <header class="wd-appbar">
-    <a href="index.html" class="wd-brand" aria-label="WorkDesk"><img class="wd-mark" src="icons/icon-mark.svg" alt="" width="30" height="30"><span class="wd-name"><b>Work</b><i>Desk</i></span></a>
-    <button type="button" class="wd-av" id="me-btn" aria-label="Your profile and settings">·</button>
-  </header>
-
-  <div class="wd-title"><h1 class="wd-h1">Help</h1></div>
+  <header class="wd-top"><h1 class="wd-pg">Help</h1><div class="r"><button type="button" class="wd-av" id="me-btn" aria-label="Your profile and settings">·</button></div></header>
   <div class="wd-sub"><span>How WorkDesk fits together</span></div>
 
   <div class="rpt-fold hlp-fold">
     <button type="button" class="wd-disc" aria-expanded="true" aria-controls="hb-start" data-fold="start"><span>Getting around</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <div class="hlp-body" id="hb-start">
-      <div class="hlp-i"><b>The bottom bar</b><p>Home is your week. Add creates tasks. Calendar plans communications. Projects follows each project. Report summarises the work.</p></div>
+      <div class="hlp-i"><b>The bottom bar</b><p>Five icons, from left to right. House: Home, your week. Plus: add a task. Calendar: plan communications. Folder: Projects. Bars: Report. The orange one is the page you are on.</p></div>
       <div class="hlp-i"><b>Your profile</b><p>Tap your initials at the top right to switch Appearance between Light, Dark and Auto, turn sound on or off, and reach Ideas, Help and Backup and restore. On Home it also holds the focus timer and quick notes, and shows your streak: consecutive weekdays with at least one finished task. Weekends never break it.</p></div>
-      <div class="hlp-i"><b>Shapes and colour</b><p>The shape of a task’s mark is its status. In Light the colour is its project. Red in Light, coral in Dark, only ever means late.</p></div>
+      <div class="hlp-i"><b>Shapes and colour</b><p>The shape of a task’s mark is its status. Orange marks the page you are on, the main action on a screen, and anything late, which always says late in words too. A pie shows how much is done.</p></div>
       <div class="hlp-legend" aria-label="Status shapes">
         <div><span data-glyph="todo"></span>To do</div>
         <div><span data-glyph="inprog"></span>In progress</div>
@@ -43,14 +38,14 @@
   <div class="rpt-fold hlp-fold">
     <button type="button" class="wd-disc" aria-expanded="false" aria-controls="hb-home" data-fold="home"><span>Home: your week</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <div class="hlp-body" id="hb-home" hidden>
-      <div class="hlp-i"><b>This week</b><p>The number at the top is how much of your week is done. Below it: In progress, Late, Today, Later this week, and the routines that come back every week. Not planned, On hold and Done are folded underneath. On a laptop, your week and the team sit side by side.</p></div>
+      <div class="hlp-i"><b>This week</b><p>The dotted number at the top is how much of your week is done: 2/9 means two of nine tasks. The orange card is the task you have started; tap its circle to mark it done. Beside it, Late and To plan. Then the lists: Late, Today, Later this week, and the routines that come back every week. Not planned, On hold and Done are folded underneath. On a laptop, your week and the team sit side by side.</p></div>
       <div class="hlp-i"><b>Mark your part done</b><p>Tap a task’s shape. An Undo appears for a few seconds. Tap the shape on a finished task to reopen your part.</p></div>
       <div class="hlp-i"><b>Open a task</b><p>Tap the task itself. Mark your part done, or switch it between To do, In progress and On hold. Below that you can put it in your week, set a reminder, edit its details, see each person’s part and add notes. Delete is at the bottom.</p></div>
-      <div class="hlp-i"><b>Plan your week</b><p>Home tells you when something is late or due this week but not in your week. Tap Review to see every task you have not planned and add them one by one, or all that are due at once. Ten open tasks fit, and finishing one frees a place. On Saturday and Sunday you plan the coming week.</p></div>
+      <div class="hlp-i"><b>Plan your week</b><p>To plan on Home counts what is late or due this week but not in your week. Tap To plan to see every task you have not planned and add them one by one, or all that are due at once. Ten open tasks fit, and finishing one frees a place. On Saturday and Sunday you plan the coming week.</p></div>
       <div class="hlp-i"><b>Routine</b><p>A task that repeats every week. Switch on Repeats every week under More options when you add it, or in Edit details later. It shows in your week without being added, does not use one of the ten places, and comes back as to do when a new week starts. A routine has no due date.</p></div>
       <div class="hlp-i"><b>Strategic</b><p>Mark a team task as Strategic when you add it, or in Edit details. A small star appears in front of its title. When you make a slide, strategic tasks finished in that period get their own dark band above the boxes, whichever project they belong to, and a star in their box. Switch the band off in the slide preview if you do not want it.</p></div>
       <div class="hlp-i"><b>Team</b><p>Everyone’s week at a glance: how many of their planned tasks are done, and what is late. Open a person to see their planned tasks; the rest are folded under Not planned. The Done row shows how last week went, for example “2 of 4 last week”, from the first week the app saved a plan for them. The admin can tap a teammate’s circle to mark their part done, and add tasks to their week from the task itself.</p></div>
-      <div class="hlp-i"><b>Search</b><p>The magnifier beside the title opens search and filters. Type a task, a person or a project, or pick a chip such as Due today.</p></div>
+      <div class="hlp-i"><b>Search</b><p>The magnifier at the top opens search and filters. Type a task, a person or a project, or pick a chip such as Due today.</p></div>
     </div>
   </div>
   <div class="rpt-fold hlp-fold">
@@ -69,7 +64,7 @@
       <div class="hlp-i"><b>Plan a communication</b><p>Tap a day. Add a subject, pick a type and list the people involved. Switch on Also add it as a task to create a matching team task due that day.</p></div>
       <div class="hlp-i"><b>Types</b><p>Each type has its own shape: Video triangle, Blog square, Email diamond, Event disc, Social plus, Livestream ring, Other dash. The chips above the month show one type at a time.</p></div>
       <div class="hlp-i"><b>Status</b><p>Tap an item’s status to cycle Planned, Sent, Delayed. Delayed shows as late.</p></div>
-      <div class="hlp-i"><b>Coming up and the year</b><p>Coming up lists the next communications by name, with anything delayed first. Show names writes the subjects into the days. The whole year is listed at the bottom, month by month. Everyone sees the same calendar, live.</p></div>
+      <div class="hlp-i"><b>Coming up and the year</b><p>Coming up lists the next communications by name, with anything delayed first. On a monitor, or when you turn your phone sideways, the calendar switches to landscape by itself and writes the subjects into the days. The button beside the arrows switches it by hand. The whole year is listed at the bottom, month by month. Everyone sees the same calendar, live.</p></div>
     </div>
   </div>
   <div class="rpt-fold hlp-fold">
@@ -137,11 +132,11 @@ if ('serviceWorker' in navigator) {
 
 <div class="wd-nav-fade"></div>
 <nav class="wd-nav" aria-label="Main">
-  <a href="index.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M5.5 9.5V20h13V9.5"/></svg>Home</a>
-  <a href="input.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/></svg>Add</a>
-  <a href="calendar.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendar</a>
-  <a href="projects.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5a2.5 2.5 0 0 1 2.5-2.5h3.6l2 2.2H18a2.5 2.5 0 0 1 2.5 2.5V17a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 17z"/></svg>Projects</a>
-  <a href="report.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 20V12M12 20V4.5M18.5 20v-6.5"/></svg>Report</a>
+  <a href="index.html" aria-label="Home" title="Home"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.7 3.5a2 2 0 0 1 2.6 0l6.6 5.7a2 2 0 0 1 .7 1.5V19a2 2 0 0 1-2 2h-3.4a.9.9 0 0 1-.9-.9v-4.3a1 1 0 0 0-1-1h-2.6a1 1 0 0 0-1 1v4.3a.9.9 0 0 1-.9.9H5.4a2 2 0 0 1-2-2v-8.3a2 2 0 0 1 .7-1.5z"/></svg></a>
+  <a href="input.html" aria-label="Add" title="Add"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.5 3h9A4.5 4.5 0 0 1 21 7.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 3 16.5v-9A4.5 4.5 0 0 1 7.5 3zM12 7.2a1.1 1.1 0 0 0-1.1 1.1v2.6H8.3a1.1 1.1 0 0 0 0 2.2h2.6v2.6a1.1 1.1 0 0 0 2.2 0v-2.6h2.6a1.1 1.1 0 0 0 0-2.2h-2.6V8.3A1.1 1.1 0 0 0 12 7.2z"/></svg></a>
+  <a href="calendar.html" aria-label="Calendar" title="Calendar"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.7 2.3a1.05 1.05 0 0 1 1.05 1.05V4.5h6.5V3.35a1.05 1.05 0 0 1 2.1 0V4.5h.35A3.3 3.3 0 0 1 21 7.8v.7H3v-.7A3.3 3.3 0 0 1 6.3 4.5h.35V3.35A1.05 1.05 0 0 1 7.7 2.3z"/><path fill-rule="evenodd" d="M3 10.2h18v7.5a3.3 3.3 0 0 1-3.3 3.3H6.3A3.3 3.3 0 0 1 3 17.7zM14.3 13.7a.8.8 0 0 0-.8.8v2.4a.8.8 0 0 0 .8.8h2.4a.8.8 0 0 0 .8-.8v-2.4a.8.8 0 0 0-.8-.8z"/></svg></a>
+  <a href="projects.html" aria-label="Projects" title="Projects"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7a2.7 2.7 0 0 1 2.7-2.7h3.4c.7 0 1.3.3 1.8.8l1.3 1.4h6.1A2.7 2.7 0 0 1 21 9.2v8.1a2.7 2.7 0 0 1-2.7 2.7H5.7A2.7 2.7 0 0 1 3 17.3z"/></svg></a>
+  <a href="report.html" aria-label="Report" title="Report"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3.5" y="12" width="4.5" height="8.5" rx="1.5"/><rect x="9.75" y="3.5" width="4.5" height="17" rx="1.5"/><rect x="16" y="8.5" width="4.5" height="12" rx="1.5"/></svg></a>
 </nav>
 </body>
 </html>

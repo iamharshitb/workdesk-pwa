@@ -1,5 +1,5 @@
 // ── WorkDesk shared UI ────────────────────────────────────────────────────
-// Glyphs, rings, icons, bottom sheets and the profile ("You") sheet. Pure
+// Glyphs, icons, bottom sheets and the profile ("You") sheet. Pure
 // presentation: nothing in here knows about Firestore or tasks, so every page
 // can use it. Styles live in css/ui.css; colours and shapes in css/themes.css.
 
@@ -42,6 +42,8 @@ export const ICON = {
   share:    S('<path d="M12 15V4M8 7.5l4-4 4 4M5 12v7.5h14V12"/>'),
   copy:     S('<rect x="8.5" y="8.5" width="11" height="11" rx="3"/><path d="M15.5 8.5V6.5a3 3 0 0 0-3-3h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h2"/>'),
   print:    S('<path d="M7 9V3.5h10V9M7 17H4.5v-7a1.5 1.5 0 0 1 1.5-1.5h12a1.5 1.5 0 0 1 1.5 1.5v7H17M7 14h10v6.5H7z"/>'),
+  alert:    S('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V13M12 16.4v.1"/>'),
+  plan:     S('<rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4.5M9.75 15.25h4.5"/>'),
   star:     S('<path d="M12 4l2.4 5 5.4.7-4 3.8 1 5.4L12 16.3 7.2 18.9l1-5.4-4-3.8 5.4-.7z"/>'),
 };
 
@@ -56,17 +58,6 @@ const GLYPH = {
 export const STATUS_LABEL = { todo: 'To do', inprog: 'In progress', onhold: 'On hold', done: 'Done' };
 export function glyphSVG(status, size = 20) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 20 20" aria-hidden="true">${GLYPH[status] || GLYPH.todo}</svg>`;
-}
-
-// ── progress ring (pct 0–100) ─────────────────────────────────────────────
-export function ringHTML(pct, size = 46, stroke = 4, label = '') {
-  const r = (size - stroke) / 2, L = 2 * Math.PI * r, c = size / 2;
-  const p = Math.max(0, Math.min(100, pct || 0));
-  return `<div class="wd-ring" style="width:${size}px;height:${size}px" role="img" aria-label="${Math.round(p)} percent">
-    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-      <circle class="trk" cx="${c}" cy="${c}" r="${r}" fill="none" stroke-width="${stroke}"/>
-      ${p > 0 ? `<circle class="fg" cx="${c}" cy="${c}" r="${r}" fill="none" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${(L * p / 100).toFixed(2)} ${L.toFixed(2)}"/>` : ''}
-    </svg><b>${esc(label)}</b></div>`;
 }
 
 // ── bottom sheets ─────────────────────────────────────────────────────────
@@ -186,8 +177,7 @@ export function profileSheetHTML({ name, line, rows = [] }) {
     </div>
     <div class="wd-lab">Appearance</div>
     ${appearanceControlHTML()}
-    <div style="height:8px"></div>
-    ${rows.map(row).join('')}`;
+    <div class="wd-card" style="margin-top:12px">${rows.map(row).join('')}</div>`;
 }
 export function openProfileSheet(opts) { return openSheet('wd-profile', profileSheetHTML(opts)); }
 
