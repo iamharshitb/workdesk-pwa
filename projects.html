@@ -14,7 +14,7 @@
 <script>/* set the skin before first paint (js/theme.js owns the rest) */(function(){var c='theme-light';try{var m=localStorage.getItem('wd_mode')||'auto';if(m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))c='theme-dark';}catch(e){}document.documentElement.classList.add(c);})();</script>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/themes.css">
-<link rel="stylesheet" href="css/ui.css?v=20261101">
+<link rel="stylesheet" href="css/ui.css?v=20261230">
 </head>
 <body>
 <div class="wd-page" id="main" role="main">
@@ -23,16 +23,15 @@
     <button type="button" class="wd-av" id="me-btn" aria-label="Your profile and settings">·</button>
   </header>
 
-  <div class="wd-title">
+  <button type="button" class="prj-back" id="prj-back" onclick="closeProject()" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>All projects</button>
+  <div class="wd-title" id="prj-title">
     <h1 class="wd-h1">Projects</h1>
     <button type="button" class="rpt-share prj-new" onclick="openProjectForm()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New project</button>
   </div>
-  <div class="wd-sub prj-subrow">
+  <div class="wd-sub prj-subrow" id="prj-subrow">
     <span id="prj-sub">&nbsp;</span>
-    <span class="prj-sub-r"><button type="button" class="wd-link" id="org-btn" onclick="openOrganise()">Merge</button><button type="button" class="wd-link" id="view-btn" onclick="toggleView()">Landscape view</button></span>
+    <span class="prj-sub-r"><button type="button" class="wd-link" id="org-btn" onclick="openOrganise()" hidden>Combine projects</button></span>
   </div>
-
-  <div class="wd-filter-chips prj-chips" id="prj-chips" role="tablist" aria-label="Projects" hidden></div>
 
   <div class="prj-panel" id="prj-panel" aria-live="polite">
     <div class="wd-skel" aria-hidden="true">
@@ -71,7 +70,7 @@ let allTasks = [];
 let tasksLoaded = false;
 let projectsData = {};          // completion flags from getProjects(), keyed by btoa(name)
 let projectMeta = {};           // description / target date from the projectMeta collection, same keys
-let activeProject = null;       // the project whose panel is open
+let activeProject = null;       // the project whose page is open, or null for the list
 let completedOpen = false;
 const openFolds = new Set();    // `${project}|${fold}` — folds stay as the person left them across live updates
 let editingName = null;         // set while the sheet is editing rather than creating
@@ -101,6 +100,7 @@ function keyFor(name) {
 
 // ── bootstrap ──────────────────────────────────────────────────────────────
 onUserReady(async () => {
+  activeProject = fromUrl();                // a link or a refresh on one project's page
   try { projectsData = (await getProjects()) || {}; } catch (e) { projectsData = {}; }
   try { await loadProjectMeta(); } catch (e) { projectMeta = {}; }
   onTasksChanged(({ tasks }) => { allTasks = tasks || []; tasksLoaded = true; renderAll(); });
@@ -151,7 +151,7 @@ function statsOf(tasks) {
 function projectHealth(s, isCompleted) {
   if (isCompleted) return { key: 'done', label: 'Completed' };
   if (!s.total) return { key: 'empty', label: 'No tasks yet' };
-  if (s.overdue) return { key: 'late', label: s.overdue + ' overdue' };
+  if (s.overdue) return { key: 'late', label: s.overdue + ' late' };
   if (s.dueSoon) return { key: 'soon', label: s.dueSoon + ' due soon' };
   return { key: 'ok', label: 'On track' };
 }
@@ -181,35 +181,54 @@ function renderAll() {
 
   $('prj-sub').textContent = names.length ? active.length + ' active · ' + completed.length + ' completed' : 'Nothing here yet';
 
+  if (activeProject && !names.includes(activeProject)) activeProject = null;   // it was merged away or has no tasks left
+  syncUrl();
+  const one = !!activeProject, panel = $('prj-panel');
+  document.body.classList.toggle('prj-one', one);
+  $('prj-back').hidden = !one;
+  $('prj-title').hidden = $('prj-subrow').hidden = one;
+  $('org-btn').hidden = active.length < 2;
+  if (one) { renderPanel(); $('prj-done').hidden = true; return; }
+
+  panel.classList.remove('has');
   if (!names.length) {
-    activeProject = null;
-    renderChips([]);
-    $('prj-panel').classList.remove('has');
-    $('prj-panel').innerHTML = `<div class="wd-empty"><b>No projects yet</b>Projects group tasks so you can follow them as a whole. Create one here, or type a project name the next time you add a task.</div>
+    panel.innerHTML = `<div class="wd-empty"><b>No projects yet</b>Projects group tasks so you can follow them as a whole. Create one here, or type a project name the next time you add a task.</div>
       <div class="prj-empty-act"><button type="button" class="wd-btn p" onclick="openProjectForm()">Create your first project</button></div>`;
-    renderCompleted([]);
-    return;
-  }
-  // keep the selection pointing at something that still exists
-  if (activeProject && !names.includes(activeProject)) activeProject = null;
-  if (!activeProject) activeProject = active[0] || completed[0];
-  renderChips(active);
-  renderPanel();
+  } else if (!active.length) {
+    panel.innerHTML = '<div class="wd-empty"><b>Nothing active</b>Every project is completed. Open one below to reopen it.</div>';
+  } else panel.innerHTML = listHTML(active);
   renderCompleted(completed);
 }
 
-const LATE_DOT = '<i class="prj-late" role="img" aria-label="has overdue tasks"></i>';
-function renderChips(active) {
-  const el = $('prj-chips');
-  if (!active.length) { el.hidden = true; el.innerHTML = ''; return; }
-  const keep = el.scrollLeft;
-  el.hidden = false;
-  el.innerHTML = active.map(n => {
-    const on = n === activeProject;
-    return `<button type="button" class="wd-chip${on ? ' on' : ''}" aria-pressed="${on}" data-name="${esc(n)}">${esc(n)}${projectStats(n).overdue > 0 ? LATE_DOT : ''}</button>`;
-  }).join('');
-  el.scrollLeft = keep;
+// ── the list: every active project, those running late first, then by what is due next ──
+function listHTML(active) {
+  const rows = active.map(n => {
+    const s = projectStats(n);
+    const next = s.tasks.filter(t => statusOf(t) !== 'done' && t.taskDueDate && dayDiff(t.taskDueDate) >= 0).map(t => t.taskDueDate).sort()[0];
+    return { n, s, next };
+  }).sort((a, b) => b.s.overdue - a.s.overdue || (a.next || '9999').localeCompare(b.next || '9999') || a.n.localeCompare(b.n));
+  return `<div class="prj-list">${rows.map(({ n, s, next }) => {
+    const d = next ? dayDiff(next) : null;
+    const when = next ? 'next due ' + esc(d <= 1 ? dueLabel(next).toLowerCase() : dueLabel(next)) : '';
+    const line = [s.overdue ? `<em>${s.overdue} late</em>` : '', when].filter(Boolean).join(', ') || (!s.total ? 'No tasks yet' : s.done === s.total ? 'Everything is done' : 'No due dates');
+    return `<button type="button" class="prj-row" data-proj="${esc(n)}"><span class="hd"><b>${esc(n)}</b>${s.total ? `<span>${s.done} of ${s.total}</span>` : ''}</span>${s.total ? `<span class="br"><i style="width:${s.pct}%"></i></span>` : ''}<span class="ln">${line}</span></button>`;
+  }).join('')}</div>`;
 }
+
+// ── one project has its own address, so the phone's back button returns to the list ──
+const fromUrl = () => { try { return decodeURIComponent(location.hash.slice(1)) || null; } catch (e) { return null; } };
+function syncUrl() {
+  if (fromUrl() === activeProject) return;
+  const url = location.pathname + location.search + (activeProject ? '#' + encodeURIComponent(activeProject) : '');
+  // list to project adds a step to go back to; anything else (merged, renamed, gone) replaces the step
+  if (activeProject && !fromUrl()) history.pushState({ prj: 1 }, '', url); else history.replaceState(activeProject ? history.state : null, '', url);
+}
+let listTop = 0;
+window.addEventListener('popstate', () => { activeProject = fromUrl(); renderAll(); window.scrollTo(0, activeProject ? 0 : listTop); });
+window.closeProject = () => {
+  if (history.state && history.state.prj) { history.back(); return; }
+  activeProject = null; renderAll(); window.scrollTo(0, listTop);
+};
 
 function renderCompleted(completed) {
   const wrap = $('prj-done');
@@ -286,9 +305,8 @@ function renderPanel() {
 
   const acts = `<div class="prj-acts">
     <a class="wd-btn p" href="input.html?project=${encodeURIComponent(name)}">${PLUS}Add task</a>
-    <button type="button" class="wd-btn s" data-act="edit">Edit</button>
-    <button type="button" class="wd-btn s" data-act="toggle">${isDone ? 'Reopen' : 'Mark complete'}</button>
-  </div>${computeProjectList().some(n => n !== name && !projectsData[keyFor(n)]) ? '<button type="button" class="wd-link prj-merge-link" data-act="merge-into">Merge into another project</button>' : ''}`;
+    <button type="button" class="wd-btn s" data-act="more" aria-haspopup="dialog">More</button>
+  </div>`;
 
   // tasks: what is open first (in progress, then to do, soonest due first); the rest folded
   const rank = t => (statusOf(t) === 'inprog' ? 0 : 1);
@@ -314,26 +332,20 @@ function renderPanel() {
   const panel = $('prj-panel');
   panel.classList.add('has');
   panel.innerHTML = `<div class="prj-left">${head}${summary}${stats}${acts}</div><div class="prj-right">${tasks}</div>${team ? `<div class="prj-team${hold.length || done.length ? ' tight' : ''}">${team}</div>` : ''}`;
-  // light skin lists folds as one run of rules; the Completed row joins it when something fold-like sits above
-  $('prj-done').classList.toggle('tight', !!(team || hold.length || done.length));
 }
 
 // ── interaction ────────────────────────────────────────────────────────────
-function selectProject(name, { top = false } = {}) {
+function selectProject(name) {
   if (!name) return;
+  if (!activeProject) listTop = window.scrollY;
   activeProject = name;
   renderAll();
-  document.querySelectorAll('.prj-chips .wd-chip.on').forEach(on => on.scrollIntoView && on.scrollIntoView({ inline: 'center', block: 'nearest' }));
-  if (top) window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo(0, 0);
   haptic(4);
 }
-$('prj-chips').addEventListener('click', e => {
-  const chip = e.target.closest('[data-name]');
-  if (chip) selectProject(chip.dataset.name);
-});
 $('prj-done-body').addEventListener('click', e => {
   const row = e.target.closest('[data-proj]');
-  if (row) selectProject(row.dataset.proj, { top: true });
+  if (row) selectProject(row.dataset.proj);
 });
 $('prj-panel').addEventListener('click', e => {
   const fold = e.target.closest('[data-fold]');
@@ -346,13 +358,32 @@ $('prj-panel').addEventListener('click', e => {
     return;
   }
   const row = e.target.closest('[data-proj]');
-  if (row) { selectProject(row.dataset.proj, { top: true }); return; }
+  if (row) { selectProject(row.dataset.proj); return; }
   const act = e.target.closest('[data-act]');
   if (!act) return;
-  if (act.dataset.act === 'edit') openProjectForm(activeProject);
-  else if (act.dataset.act === 'toggle') toggleComplete(activeProject);
-  else if (act.dataset.act === 'merge-into') openMergeInto();
+  if (act.dataset.act === 'more') openMore();
 });
+
+// ── More: what you need less often on a project's page ─────────────────────
+function openMore() {
+  const name = activeProject, isDone = !!projectsData[keyFor(name)];
+  const canMerge = computeProjectList().some(n => n !== name && !projectsData[keyFor(n)]);
+  const row = (act, label, small = '') => `<button type="button" class="wd-mrow" data-act="${act}"><span>${label}${small ? `<small>${small}</small>` : ''}</span></button>`;
+  const sheet = openSheet('prj-more', `<h2 class="wd-sheet-title">${esc(name)}</h2><div class="wd-rows">
+    ${row('edit', 'Edit project', 'Description and target date')}
+    ${row('toggle', isDone ? 'Reopen project' : 'Mark complete')}
+    ${canMerge ? row('merge', 'Combine with another project', 'Moves its tasks there') : ''}
+    <button type="button" class="wd-mrow" data-act="wide" role="switch" aria-checked="${projView === 'landscape'}"><span>Wide layout<small>Two columns, for a turned phone or a laptop</small></span><span class="wd-sw${projView === 'landscape' ? ' on' : ''}"></span></button>
+  </div>`);
+  sheet.onclick = e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    if (b.dataset.act === 'wide') { toggleView(); b.setAttribute('aria-checked', String(projView === 'landscape')); b.querySelector('.wd-sw').classList.toggle('on', projView === 'landscape'); return; }
+    closeSheet('prj-more');
+    if (b.dataset.act === 'edit') openProjectForm(name);
+    else if (b.dataset.act === 'toggle') toggleComplete(name);
+    else openMergeInto();
+  };
+}
 
 window.toggleCompleted = () => {
   completedOpen = !completedOpen;
@@ -363,7 +394,6 @@ window.toggleCompleted = () => {
 function applyView() {
   const wide = projView === 'landscape';
   document.body.classList.toggle('proj-wide', wide);
-  $('view-btn').textContent = wide ? 'Portrait view' : 'Landscape view';
 }
 window.toggleView = () => {
   projView = projView === 'landscape' ? 'portrait' : 'landscape';
@@ -575,7 +605,7 @@ async function undoMerge(before, show) {
     }
   } catch (e) {
     console.error('Undo merge failed:', e);
-    showNote('Could not undo the merge. Check your connection and try again.');
+    showNote('Could not undo that. Check your connection and try again.');
     return false;
   }
   before.tasks.forEach(x => { const t = allTasks.find(t => t.id === x.id); if (t) t.project = x.project; });
@@ -586,7 +616,7 @@ async function undoMerge(before, show) {
   });
   activeProject = before.first;
   renderAll();
-  if (show) showNote('Merge undone');
+  if (show) showNote('Undone');
   return true;
 }
 
@@ -613,7 +643,7 @@ async function mergeProjects(sources, targetRaw, { description, targetDate } = {
   if (res.some(r => r.status === 'rejected')) {
     const ok = new Set(moving.filter((_, i) => res[i].status === 'fulfilled').map(t => t.id));
     await Promise.allSettled(before.tasks.filter(x => ok.has(x.id)).map(x => updateTask(x.id, { project: x.project })));
-    showNote('Could not merge the projects. Check your connection and try again.');
+    showNote('Could not combine the projects. Check your connection and try again.');
     return false;
   }
 
@@ -632,7 +662,7 @@ async function mergeProjects(sources, targetRaw, { description, targetDate } = {
   } catch (e) {
     console.error('Merge failed:', e);
     await undoMerge(before, false);
-    showNote('Could not finish the merge, so nothing was changed.');
+    showNote('Could not combine them, so nothing was changed.');
     return false;
   }
 
@@ -643,7 +673,7 @@ async function mergeProjects(sources, targetRaw, { description, targetDate } = {
   renderAll();
   window.scrollTo({ top: 0, behavior: 'smooth' });
   haptic([10, 30, 10]);
-  showUndo('Merged ' + plural(src.length, 'project', 'projects') + ' into “' + target + '”', () => undoMerge(before, false), 8000);
+  showUndo('Combined ' + plural(src.length, 'project', 'projects') + ' into “' + target + '”', () => undoMerge(before, false), 8000);
   return true;
 }
 
@@ -656,11 +686,11 @@ const mgRow = (name, on, kind) => `<button type="button" class="mg-row${on ? ' o
 function organiseHTML() {
   const names = activeNames();
   if (names.length < 2) {
-    return `<h2 class="wd-sheet-title">Merge projects</h2><div class="wd-empty"><b>Nothing to merge yet</b>You need at least two active projects. Create another one, or reopen a completed project.</div>`;
+    return `<h2 class="wd-sheet-title">Combine projects</h2><div class="wd-empty"><b>Nothing to combine yet</b>You need at least two active projects. Create another one, or reopen a completed project.</div>`;
   }
   if (org.step === 'name') {
     const list = [...org.sel];
-    return `<h2 class="wd-sheet-title">Merge ${list.length} projects</h2>
+    return `<h2 class="wd-sheet-title">Combine ${list.length} projects</h2>
       <div class="prj-form">
         <div class="wd-lab">These move into one</div>
         <div class="mg-moves">${list.map(n => `<span>${esc(n)}</span>`).join('')}</div>
@@ -673,19 +703,19 @@ function organiseHTML() {
         <input type="date" class="wd-field" id="mg-target" aria-label="Target date" value="${esc(org.target)}">
         <p class="mg-sum" id="mg-sum"></p>
         <p class="wd-err" id="mg-err" role="alert" hidden></p>
-        <button type="button" class="wd-btn p" id="mg-go">Merge ${list.length} projects</button>
+        <button type="button" class="wd-btn p" id="mg-go">Combine ${list.length} projects</button>
         <button type="button" class="wd-btn s" id="mg-back">Back</button>
       </div>`;
   }
   const sug = suggestMerges(names).map((g, i) =>
     `<div class="prj-sug"><div class="sb"><b>${esc(g.name)}</b><span>${esc(plural(g.names.length, 'project', 'projects'))}, ${esc(plural(g.names.reduce((n, x) => n + taskCount(x), 0), 'task', 'tasks'))}</span></div><button type="button" class="wd-btn s" data-sug="${i}">Review</button></div>`).join('');
   const n = org.sel.size;
-  return `<h2 class="wd-sheet-title">Merge projects</h2>
+  return `<h2 class="wd-sheet-title">Combine projects</h2>
     <p class="wd-hint">Combine projects into one. Every task moves to the new name and you will see only that name everywhere.</p>
     ${sug ? `<div class="wd-lab">Suggested</div>${sug}` : ''}
-    <div class="wd-lab">Tick the projects to merge</div>
+    <div class="wd-lab">Tick the projects to combine</div>
     <div class="mg-list" role="group" aria-label="Projects to merge">${names.map(x => mgRow(x, org.sel.has(x), 'check')).join('')}</div>
-    <div class="mg-bar"><button type="button" class="wd-btn p" id="mg-next"${n < 2 ? ' disabled' : ''}>${n < 2 ? 'Tick two or more projects' : 'Merge ' + n + ' projects'}</button></div>`;
+    <div class="mg-bar"><button type="button" class="wd-btn p" id="mg-next"${n < 2 ? ' disabled' : ''}>${n < 2 ? 'Tick two or more projects' : 'Combine ' + n + ' projects'}</button></div>`;
 }
 function fillSummary() {
   const el = $('mg-sum'); if (!el) return;
@@ -723,14 +753,14 @@ window.openOrganise = (preselect, suggestedName) => {
       const name = $('mg-name').value.trim();
       const err = $('mg-err');
       const fail = msg => { err.textContent = msg; err.hidden = false; $('mg-name').classList.add('bad'); $('mg-name').focus(); };
-      if (!name) return fail('Enter a name for the merged project.');
+      if (!name) return fail('Enter a name for the combined project.');
       const clash = computeProjectList().find(n => n.toLowerCase() === name.toLowerCase() && !org.sel.has(n));
-      if (clash) return fail('A project called “' + clash + '” already exists. Tick it too to merge into it.');
+      if (clash) return fail('A project called “' + clash + '” already exists. Tick it too to combine them.');
       const go = $('mg-go'), back = $('mg-back');
-      go.disabled = back.disabled = true; go.textContent = 'Merging…';
+      go.disabled = back.disabled = true; go.textContent = 'Combining…';
       const ok = await mergeProjects([...org.sel], name, { description: $('mg-desc').value.trim(), targetDate: $('mg-target').value || null });
       if (ok) closeSheet('prj-org');
-      else { go.disabled = back.disabled = false; go.textContent = 'Merge ' + org.sel.size + ' projects'; }
+      else { go.disabled = back.disabled = false; go.textContent = 'Combine ' + org.sel.size + ' projects'; }
     }
   };
   sheet.oninput = e => {
@@ -748,22 +778,22 @@ window.openMergeInto = () => {
   const sib = n => first(n).length >= 3 && first(n) === first(from);
   // projects that start with the same word come first and the biggest of them is pre-picked
   const targets = activeNames().filter(n => n !== from).sort((x, y) => (sib(y) - sib(x)) || x.localeCompare(y));
-  if (!targets.length) { showNote('There is no other active project to merge into.'); return; }
+  if (!targets.length) { showNote('There is no other active project to combine it with.'); return; }
   let pick = biggest(targets.filter(sib).length ? targets.filter(sib) : targets);
   const n = taskCount(from);
-  const html = () => `<h2 class="wd-sheet-title">Merge “${esc(from)}”</h2>
+  const html = () => `<h2 class="wd-sheet-title">Combine “${esc(from)}”</h2>
     <p class="wd-hint">${n === 0 ? 'It has no tasks.' : n === 1 ? 'Its 1 task moves' : 'Its ' + n + ' tasks move'} into the project you pick. That project keeps its name.</p>
-    <div class="wd-lab">Merge into</div>
-    <div class="mg-list" role="radiogroup" aria-label="Merge into">${targets.map(x => mgRow(x, x === pick, 'radio')).join('')}</div>
-    <div class="mg-bar"><button type="button" class="wd-btn p" id="mi-go">Merge into “${esc(pick)}”</button></div>`;
+    <div class="wd-lab">Combine with</div>
+    <div class="mg-list" role="radiogroup" aria-label="Combine with">${targets.map(x => mgRow(x, x === pick, 'radio')).join('')}</div>
+    <div class="mg-bar"><button type="button" class="wd-btn p" id="mi-go">Move into “${esc(pick)}”</button></div>`;
   const sheet = openSheet('prj-into', html());
   sheet.onclick = async e => {
     const row = e.target.closest('.mg-row');
     if (row) { pick = row.dataset.name; const top = sheet.scrollTop; sheet.innerHTML = '<div class="wd-grab"></div>' + html(); sheet.scrollTop = top; return; }
     if (e.target.closest('#mi-go')) {
-      const go = $('mi-go'); go.disabled = true; go.textContent = 'Merging…';
+      const go = $('mi-go'); go.disabled = true; go.textContent = 'Combining…';
       const ok = await mergeProjects([from, pick], pick);
-      if (ok) closeSheet('prj-into'); else { go.disabled = false; go.textContent = 'Merge into “' + pick + '”'; }
+      if (ok) closeSheet('prj-into'); else { go.disabled = false; go.textContent = 'Move into “' + pick + '”'; }
     }
   };
 };

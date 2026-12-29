@@ -75,7 +75,7 @@ const openStack = [];
 // names for sheets that have no visible title of their own
 const SHEET_NAMES = {
   'wd-profile': 'Profile and settings', 'task-sheet': 'Task', 'add-sheet': 'Task', 'cal-day': 'Day',
-  'prj-form': 'Project', 'prj-grp': 'Project group', 'prj-org': 'Organise projects',
+  'prj-form': 'Project', 'prj-grp': 'Project group', 'prj-org': 'Combine projects', 'prj-into': 'Combine projects', 'prj-more': 'Project options', 'plan-sheet': 'Plan your week',
   'rpt-share': 'Share report', 'bk-confirm': 'Restore backup', 'idea-form': 'Idea', 'idea-del': 'Delete idea',
 };
 export function openSheet(id, html, { onClose } = {}) {

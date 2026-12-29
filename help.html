@@ -14,7 +14,7 @@
 <script>/* set the skin before first paint (js/theme.js owns the rest) */(function(){var c='theme-light';try{var m=localStorage.getItem('wd_mode')||'auto';if(m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))c='theme-dark';}catch(e){}document.documentElement.classList.add(c);})();</script>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/themes.css">
-<link rel="stylesheet" href="css/ui.css?v=20261101">
+<link rel="stylesheet" href="css/ui.css?v=20261230">
 </head>
 <body>
 <div class="wd-page" id="main" role="main">
@@ -43,22 +43,22 @@
   <div class="rpt-fold hlp-fold">
     <button type="button" class="wd-disc" aria-expanded="false" aria-controls="hb-home" data-fold="home"><span>Home: your week</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <div class="hlp-body" id="hb-home" hidden>
-      <div class="hlp-i"><b>This week</b><p>Mine shows what you planned for this week: Late, Today, then Later this week. Backlog, On hold and Done are folded underneath.</p></div>
+      <div class="hlp-i"><b>This week</b><p>The number at the top is how much of your week is done. Below it: In progress, Late, Today, Later this week, and the routines that come back every week. Not planned, On hold and Done are folded underneath. On a laptop, your week and the team sit side by side.</p></div>
       <div class="hlp-i"><b>Mark your part done</b><p>Tap a task’s shape. An Undo appears for a few seconds. Tap the shape on a finished task to reopen your part.</p></div>
-      <div class="hlp-i"><b>Open a task</b><p>Tap the task itself to start it, put it on hold, add it to your week, set a reminder, edit its details, read the notes, and see each person’s part.</p></div>
-      <div class="hlp-i"><b>Plan your week</b><p>Add to week moves a task from Backlog into This week. Ten active tasks fit at once, and finishing one frees a place.</p></div>
-      <div class="hlp-i"><b>Routine</b><p>A task that repeats every week. Turn on Repeats every week when you add it, or choose Repeat every week in a task’s sheet. It appears at the top of This week without being added, does not use one of the ten places, and comes back as to do when a new week starts. Finish it and it moves to Done until then. A routine has no due date.</p></div>
+      <div class="hlp-i"><b>Open a task</b><p>Tap the task itself. Mark your part done, or switch it between To do, In progress and On hold. Below that you can put it in your week, set a reminder, edit its details, see each person’s part and add notes. Delete is at the bottom.</p></div>
+      <div class="hlp-i"><b>Plan your week</b><p>Home tells you when something is late or due this week but not in your week. Tap Review to see every task you have not planned and add them one by one, or all that are due at once. Ten open tasks fit, and finishing one frees a place. On Saturday and Sunday you plan the coming week.</p></div>
+      <div class="hlp-i"><b>Routine</b><p>A task that repeats every week. Switch on Repeats every week under More options when you add it, or in Edit details later. It shows in your week without being added, does not use one of the ten places, and comes back as to do when a new week starts. A routine has no due date.</p></div>
       <div class="hlp-i"><b>Strategic</b><p>Mark a team task as Strategic when you add it, or in Edit details. A small star appears in front of its title. When you make a slide, strategic tasks finished in that period get their own dark band above the boxes, whichever project they belong to, and a star in their box. Switch the band off in the slide preview if you do not want it.</p></div>
-      <div class="hlp-i"><b>Team</b><p>Team lists everyone with their progress. Open a person to see their tasks. Under them, the Done row shows how last week went (for example “2 of 4 last week”): open it to see what they finished from the tasks they pinned to that week, and what is still unfinished. Last week only appears for weeks the app has saved a plan for; a person’s plan is saved when they next open WorkDesk in a new week. The admin can mark a teammate’s part done and plan their week.</p></div>
+      <div class="hlp-i"><b>Team</b><p>Everyone’s week at a glance: how many of their planned tasks are done, and what is late. Open a person to see their planned tasks; the rest are folded under Not planned. The Done row shows how last week went, for example “2 of 4 last week”, from the first week the app saved a plan for them. The admin can tap a teammate’s circle to mark their part done, and add tasks to their week from the task itself.</p></div>
       <div class="hlp-i"><b>Search</b><p>The magnifier beside the title opens search and filters. Type a task, a person or a project, or pick a chip such as Due today.</p></div>
     </div>
   </div>
   <div class="rpt-fold hlp-fold">
     <button type="button" class="wd-disc" aria-expanded="false" aria-controls="hb-add" data-fold="add"><span>Adding tasks</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <div class="hlp-body" id="hb-add" hidden>
-      <div class="hlp-i"><b>The basics</b><p>Write the task, choose who it is for, then Add task. Due, Project and Priority are underneath. While you type, similar tasks that already exist are listed so you don’t add a duplicate.</p></div>
-      <div class="hlp-i"><b>MBC and Individual</b><p>An MBC task is a team task, shown to everyone and counted in Report. An Individual task is personal and stays out of the team numbers.</p></div>
-      <div class="hlp-i"><b>Each person’s part</b><p>After you choose people, you can write what each person is doing. It shows on the task.</p></div>
+      <div class="hlp-i"><b>The basics</b><p>Write the task. You are already picked under Who; tap your name to take yourself off, and pick someone else. Add a due date and a project if you have them. Put it in my week makes it show on Home right away. While you type, similar tasks that already exist are listed so you don’t add a duplicate.</p></div>
+      <div class="hlp-i"><b>More options</b><p>Priority, Repeats every week, Strategic, start date, and the team list. Just for me makes a personal task: it stays out of the team’s lists and reports. Every other task is a team task, shown to everyone and counted in Report.</p></div>
+      <div class="hlp-i"><b>Each person’s part</b><p>When a task is for two or more people, you can write what each of them is doing. It shows on the task.</p></div>
       <div class="hlp-i"><b>Project</b><p>Pick an existing project or type a new name. A project appears in Projects as soon as a task uses it.</p></div>
       <div class="hlp-i"><b>All tasks</b><p>At the bottom of the page. Open it to see every task, filter by date range, and edit or delete. Deleting asks for the admin password.</p></div>
     </div>
@@ -67,18 +67,18 @@
     <button type="button" class="wd-disc" aria-expanded="false" aria-controls="hb-cal" data-fold="cal"><span>Calendar</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <div class="hlp-body" id="hb-cal" hidden>
       <div class="hlp-i"><b>Plan a communication</b><p>Tap a day. Add a subject, pick a type and list the people involved. Switch on Also add it as a task to create a matching team task due that day.</p></div>
-      <div class="hlp-i"><b>Types</b><p>Each type has its own shape: Video triangle, Blog square, Email diamond, Event disc, Social plus, Livestream ring, Other dash. The chips under the month show one type at a time.</p></div>
+      <div class="hlp-i"><b>Types</b><p>Each type has its own shape: Video triangle, Blog square, Email diamond, Event disc, Social plus, Livestream ring, Other dash. The chips above the month show one type at a time.</p></div>
       <div class="hlp-i"><b>Status</b><p>Tap an item’s status to cycle Planned, Sent, Delayed. Delayed shows as late.</p></div>
-      <div class="hlp-i"><b>The year and the view</b><p>Communications for the year are listed at the bottom, month by month. Landscape view shows subjects in each day on a wide screen. Everyone sees the same calendar, live.</p></div>
+      <div class="hlp-i"><b>Coming up and the year</b><p>Coming up lists the next communications by name, with anything delayed first. Show names writes the subjects into the days. The whole year is listed at the bottom, month by month. Everyone sees the same calendar, live.</p></div>
     </div>
   </div>
   <div class="rpt-fold hlp-fold">
     <button type="button" class="wd-disc" aria-expanded="false" aria-controls="hb-proj" data-fold="proj"><span>Projects</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <div class="hlp-body" id="hb-proj" hidden>
-      <div class="hlp-i"><b>Switching projects</b><p>The chips at the top switch project. A dot on a chip means it has overdue tasks.</p></div>
-      <div class="hlp-i"><b>What you see</b><p>A progress ring, then the tasks you have started in their own In progress group at the top (their half-filled circle gives off a slow ripple), then Late, Today and Later this week with the soonest due first. On hold, Done and Team are folded underneath.</p></div>
-      <div class="hlp-i"><b>Actions</b><p>Add task opens Add with the project filled in. Edit changes the description and target date. Mark complete moves the project under Completed projects, with an Undo. If tasks are still open it asks whether to mark them done too; the Undo reverses both. Reopen brings it back.</p></div>
-      <div class="hlp-i"><b>Merge projects</b><p>Merge under the title combines projects into one. Tick two or more, give the result a name, and every task moves to it, so the old names disappear from Home, Add, Calendar and Reports. Suggestions at the top spot names that start alike. On a project’s page, “Merge into another project” moves its tasks into one you pick. You have 8 seconds to Undo; after that the merge is permanent.</p></div>
+      <div class="hlp-i"><b>The list</b><p>Every active project with its progress, what is late and what is due next. Those running late come first. Tap one to open it, and use All projects or your phone’s back button to return.</p></div>
+      <div class="hlp-i"><b>One project</b><p>How much is done, then the open tasks with those in progress first and the soonest due next. On hold, Done and Team are folded underneath.</p></div>
+      <div class="hlp-i"><b>Actions</b><p>Add task opens Add with the project filled in. More holds the rest: Edit project changes the description and target date. Mark complete moves the project under Completed projects, with an Undo; if tasks are still open it asks whether to mark them done too, and the Undo reverses both. Reopen brings it back. Wide layout shows two columns.</p></div>
+      <div class="hlp-i"><b>Combine projects</b><p>Combine projects, above the list, turns several into one. Tick two or more, give the result a name, and every task moves to it, so the old names disappear from Home, Add, Calendar and Reports. Suggestions at the top spot names that start alike. In one project, More has Combine with another project, which moves its tasks into one you pick. You have 8 seconds to Undo; after that it is permanent.</p></div>
       <div class="hlp-i"><b>New project</b><p>Use New project to start one before it has any tasks. A project’s name can’t change afterwards, because every task uses it.</p></div>
     </div>
   </div>
@@ -88,7 +88,7 @@
       <div class="hlp-i"><b>Four views</b><p>Quarterly is a quarter at a glance. Monthly lists a month’s team tasks, with filters. Weekly is this week’s digest. Performance shows one person or one project over a week, month, quarter or overall.</p></div>
       <div class="hlp-i"><b>Slide for management</b><p>The Slide button builds one PowerPoint slide for a month, a quarter or dates you choose. Rank up to four projects, biggest first; each becomes a coloured box sized by rank and lists the tasks finished in that period, with up to two still in progress. Everything else can be grouped as Other work. You can reword or hide tasks in the preview, which changes only the slide, not your tasks. Routines are not included. The colours change with every download (pick one by hand or turn that off in the preview).</p></div>
       <div class="hlp-i"><b>Share</b><p>The Share button copies a summary or opens a printable report you can save as a PDF. Which options appear depends on the view.</p></div>
-      <div class="hlp-i"><b>What counts</b><p>Only MBC tasks count in the team numbers. Individual tasks stay out.</p></div>
+      <div class="hlp-i"><b>What counts</b><p>Only team tasks count in the team numbers. Tasks marked Just for me stay out.</p></div>
     </div>
   </div>
   <div class="rpt-fold hlp-fold">

@@ -10,14 +10,14 @@
 <script>/* set the skin before first paint (js/theme.js owns the rest) */(function(){var c='theme-light';try{var m=localStorage.getItem('wd_mode')||'auto';if(m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))c='theme-dark';}catch(e){}document.documentElement.classList.add(c);})();</script>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/themes.css">
-<link rel="stylesheet" href="css/ui.css?v=20261101">
+<link rel="stylesheet" href="css/ui.css?v=20261230">
 <link rel="icon" href="icons/favicon.ico" sizes="32x32 48x48">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#00000C">
 </head>
-<body>
+<body class="add-page">
 <div class="wd-page" id="main" role="main">
   <header class="wd-appbar">
     <a href="index.html" class="wd-brand" aria-label="WorkDesk"><img class="wd-mark" src="icons/icon-mark.svg" alt="" width="30" height="30"><span class="wd-name"><b>Work</b><i>Desk</i></span></a>
@@ -38,15 +38,10 @@
       <div id="similar-tasks-list"></div>
     </div>
 
-    <div class="wd-seg" id="type-seg" role="group" aria-label="Task type">
-      <button type="button" id="type-mbc" class="on" aria-pressed="true" onclick="setTaskType('mbc',true)">MBC task</button>
-      <button type="button" id="type-individual" aria-pressed="false" onclick="setTaskType('individual',true)">Individual task</button>
-    </div>
-    <p class="wd-hint" id="type-hint">A team task, shown to everyone.</p>
-
     <div id="who-wrap">
       <div class="wd-lab">Who</div>
       <div class="wd-chips" id="chip-area"></div>
+      <p class="wd-err" id="who-err" role="alert" hidden>Choose who this task is for.</p>
       <div id="role-section"></div>
     </div>
 
@@ -56,9 +51,7 @@
       <input type="date" class="wd-field wd-pick" id="f-due" aria-label="Due date" hidden onchange="onDuePicked(this.value)">
     </div>
 
-    <div class="wd-lab">Routine <span class="opt">optional</span></div>
-    <div class="wd-chips"><button type="button" class="wd-chip" id="routine-chip" aria-pressed="false" onclick="toggleRoutine()">Repeats every week</button></div>
-    <p class="wd-hint" id="routine-hint" hidden>It shows in This week every week, without using a slot, and comes back after you finish it.</p>
+    <div class="wd-swrow" id="week-wrap" hidden><button type="button" class="wd-mrow" id="week-sw" role="switch" aria-checked="false" onclick="toggleWeekForm()"><span><span id="week-label">Put it in my week</span><small id="week-note" hidden></small></span><span class="wd-sw"></span></button></div>
 
     <div class="wd-lab">Project</div>
     <div class="wd-combo">
@@ -67,26 +60,24 @@
       <div class="wd-drop" id="project-drop" hidden></div>
     </div>
 
-    <div class="wd-lab">Priority</div>
-    <div class="wd-chips" id="p-row" role="group" aria-label="Priority">
-      <button type="button" class="wd-chip" data-p="critical" onclick="setPriority('critical')">Critical</button>
-      <button type="button" class="wd-chip" data-p="high" onclick="setPriority('high')">High</button>
-      <button type="button" class="wd-chip on" data-p="medium" onclick="setPriority('medium')">Medium</button>
-      <button type="button" class="wd-chip" data-p="low" onclick="setPriority('low')">Low</button>
-    </div>
-
-    <div id="strategic-wrap">
-      <div class="wd-lab">Strategic <span class="opt">optional</span></div>
-      <div class="wd-chips"><button type="button" class="wd-chip" id="strategic-chip" aria-pressed="false" onclick="toggleStrategic()">Strategic</button></div>
-      <p class="wd-hint" id="strategic-hint" hidden>When it is done, it gets its own highlighted band on the slide for that period.</p>
-    </div>
-
     <button type="button" class="wd-disc" id="more-toggle" aria-expanded="false" aria-controls="more-body" onclick="toggleMore()">
-      <span>More options</span><span class="n"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      <span>More options<small id="more-sum">Priority, repeat, strategic, start date</small></span><span class="n"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </button>
     <div class="wd-disc-body" id="more-body" hidden>
+      <div class="wd-lab">Priority</div>
+      <div class="wd-chips" id="p-row" role="group" aria-label="Priority">
+        <button type="button" class="wd-chip" data-p="critical" onclick="setPriority('critical')">Critical</button>
+        <button type="button" class="wd-chip" data-p="high" onclick="setPriority('high')">High</button>
+        <button type="button" class="wd-chip on" data-p="medium" onclick="setPriority('medium')">Medium</button>
+        <button type="button" class="wd-chip" data-p="low" onclick="setPriority('low')">Low</button>
+      </div>
+      <div class="wd-swrow">
+        <button type="button" class="wd-mrow" id="routine-sw" role="switch" aria-checked="false" onclick="toggleRoutine()"><span>Repeats every week<small>Always in This week. Comes back after you finish it.</small></span><span class="wd-sw"></span></button>
+        <button type="button" class="wd-mrow" id="strategic-sw" role="switch" aria-checked="false" onclick="toggleStrategic()"><span>Strategic<small>Highlighted on the slide when it is done.</small></span><span class="wd-sw"></span></button>
+        <button type="button" class="wd-mrow" id="solo-sw" role="switch" aria-checked="false" onclick="toggleSolo()"><span>Just for me<small>A personal task. It stays out of the team’s lists and reports.</small></span><span class="wd-sw"></span></button>
+      </div>
       <div class="wd-lab">Start date <span class="opt">optional</span></div>
-      <input type="date" class="wd-field" id="f-start" aria-label="Start date">
+      <input type="date" class="wd-field" id="f-start" aria-label="Start date" onchange="renderMoreSum()">
       <div class="wd-lab">Team members <span class="opt" id="mm-count"></span></div>
       <div class="wd-team-list" id="member-list"></div>
       <div class="wd-addrow">
@@ -95,8 +86,10 @@
       </div>
     </div>
 
-    <button type="button" class="wd-btn p" id="send-btn" onclick="submitTask()">Add task</button>
-    <button type="button" class="wd-btn s" id="cancel-btn" onclick="cancelEdit()" hidden>Cancel edit</button>
+    <div class="wd-stick">
+      <button type="button" class="wd-btn s" id="cancel-btn" onclick="cancelEdit()" hidden>Cancel</button>
+      <button type="button" class="wd-btn p" id="send-btn" onclick="submitTask()">Add task</button>
+    </div>
   </form>
 
   <section class="wd-all">
@@ -147,7 +140,7 @@ import {
 import { initShell } from './js/shell.js';
 import { isRoutine, rolloverRoutines, routineOn, ROUTINE_OFF, routineDoneCount } from './js/routines.js';
 import { esc, initials, ICON, glyphSVG, STATUS_LABEL, openSheet, closeSheet, sheetBody,
-  localDateStr, dayDiff, dueLabel, shortDate, dayMonth, longDate, projHue, urgencyClass, othersText, PRIO_ORDER, starOf } from './js/ui.js';
+  localDateStr, dayDiff, dueLabel, shortDate, dayMonth, longDate, projHue, urgencyClass, othersText, PRIO_ORDER, PRIO_LABEL, starOf } from './js/ui.js';
 import { playTaskAssigned, playMarkDone, playReopen } from './js/sounds.js';
 
 const $ = id => document.getElementById(id);
@@ -164,8 +157,9 @@ let pendingDeleteId = null;
 let sheetTaskId = null;
 let fold = null;          // 'hold' | 'done' | null — which folded group is open in All tasks
 let rangeActive = false;
-let routineOnForm = false;   // the "Repeats every week" chip
-let strategicOnForm = false; // the "Strategic" chip
+let routineOnForm = false;   // the "Repeats every week" switch
+let strategicOnForm = false; // the "Strategic" switch
+let weekChoice = null;       // "Put it in my week": null until the person touches it, then true / false
 
 const findTask = id => tasks.find(t => t.id === id) || allTasksHistory.find(t => t.id === id);
 
@@ -181,6 +175,12 @@ const ADMIN_NAME = 'Harshit';
 const isAdminUser = () => !!MY_NAME && sameName(MY_NAME, ADMIN_NAME);
 const sameName = (a, b) => !!a && !!b && String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
 const myMemberOf = t => (t.members || []).find(m => sameName(m.name, MY_NAME));
+// my own entry in the team list: exact, or either name starts with the other (same rule as Home)
+const meInTeam = () => {
+  const k = MY_NAME.trim().toLowerCase(); if (!k) return null;
+  const n = m => m.name.trim().toLowerCase();
+  return members.find(m => n(m) === k) || members.find(m => n(m).startsWith(k) || k.startsWith(n(m))) || null;
+};
 
 function isWeekendPlanning() { const g = new Date().getDay(); return g === 0 || g === 6; }
 function getWeekKey() {
@@ -209,18 +209,29 @@ function activeSprintCount(idsSet, name) {
   }
   return n;
 }
+let _sprintLoaded = false;   // until my week has loaded, nothing may write it (a write would replace it with an empty one)
+let _staleWeek = null;       // last week's list, kept as sprintPrev by the first write of a new week (Home shows it under Team)
+// The last day (YYYY-MM-DD) of the week being planned: this Sunday, or on a weekend the Sunday after.
+function weekEndStr() {
+  const d = new Date(), g = d.getDay();
+  d.setDate(d.getDate() + (g === 6 ? 8 : g === 0 ? 7 : 7 - g));
+  return localDateStr(d);
+}
 function initSprint() {
   if (!MY_NAME || _sprintInitialized) return;
   _sprintInitialized = true;
   getUserData(MY_NAME).then(data => {
-    const stored = data?.sprint;
-    sprintTaskIds = stored && stored.week === getWeekKey() ? new Set(stored.ids || []) : new Set();
-    renderTaskList(); refreshAddSheet();
+    const stored = data?.sprint, now = stored && stored.week === getWeekKey();
+    sprintTaskIds = now ? new Set(stored.ids || []) : new Set();
+    _staleWeek = stored && !now && (stored.ids || []).length ? { week: stored.week, ids: stored.ids } : null;
+    _sprintLoaded = true;
+    renderTaskList(); refreshAddSheet(); renderWeekForm();
   });
 }
 function saveSprint() {
-  if (!MY_NAME) return;
-  saveUserData(MY_NAME, { sprint: { week: getWeekKey(), ids: [...sprintTaskIds] } });
+  if (!MY_NAME || !_sprintLoaded) return;
+  saveUserData(MY_NAME, { sprint: { week: getWeekKey(), ids: [...sprintTaskIds] }, ...(_staleWeek ? { sprintPrev: _staleWeek } : {}) });
+  _staleWeek = null;
 }
 window.toggleSprintTask = (taskId) => {
   if (sprintTaskIds.has(taskId)) {
@@ -240,6 +251,7 @@ window.toggleSprintTask = (taskId) => {
 // Same idea as Home → Team: each person's week lives in their own user doc, so
 // the admin's view of it is fetched once, cached, and the sheet re-renders.
 let memberSprintCache = {};        // { [lowercaseName]: Set(taskIds) }
+let memberStaleWeek = {};          // last week's lists not rolled over yet, kept as sprintPrev by the first write
 let _memberSprintCacheLoaded = false;
 async function loadMemberSprintCache() {
   const wk = getWeekKey();
@@ -247,6 +259,7 @@ async function loadMemberSprintCache() {
     try {
       const data = await getUserData(m.name);
       const stored = data?.sprint;
+      if (stored && stored.week !== wk && (stored.ids || []).length) memberStaleWeek[m.name.toLowerCase()] = { week: stored.week, ids: stored.ids };
       return [m.name.toLowerCase(), new Set(stored && stored.week === wk ? (stored.ids || []) : [])];
     } catch (e) { return [m.name.toLowerCase(), new Set()]; }
   }));
@@ -264,6 +277,7 @@ window.toggleMemberSprintTask = async (memberId, taskId) => {
     try {
       const data = await getUserData(name);
       const stored = data?.sprint;
+      if (stored && stored.week !== wk && (stored.ids || []).length) memberStaleWeek[key] = { week: stored.week, ids: stored.ids };
       current = stored && stored.week === wk ? new Set(stored.ids || []) : new Set();
     } catch (e) { current = new Set(); }
   }
@@ -276,7 +290,8 @@ window.toggleMemberSprintTask = async (memberId, taskId) => {
   memberSprintCache[key] = current;      // optimistic
   refreshAddSheet();
   try {
-    await saveUserData(name, { sprint: { week: wk, ids: [...current] } });
+    await saveUserData(name, { sprint: { week: wk, ids: [...current] }, ...(memberStaleWeek[key] ? { sprintPrev: memberStaleWeek[key] } : {}) });
+    delete memberStaleWeek[key];
     toast(wasIn ? 'Removed from ' + name + '’s week' : 'Added to ' + name + '’s week');
   } catch (e) {
     if (wasIn) current.add(taskId); else current.delete(taskId);
@@ -300,7 +315,8 @@ renderDue();
 onUserReady(async () => {
   members = await getMembers();
   renderMemberList();
-  renderChips();
+  if (!editingId && !Object.keys(selectedMembers).length) pickMe();
+  renderChips(); renderRoleSection();
 
   // Full task history once, for the date range filter (includes archived)
   allTasksHistory = await getTasks();
@@ -369,6 +385,9 @@ function renderMemberList() {
   ).join('');
 }
 
+// a new task starts out as mine; tap my name to take me off it
+function pickMe() { const me = meInTeam(); selectedMembers = me ? { [me.id]: { name: me.name, role: '' } } : {}; }
+
 // ── WHO ────────────────────────────────────────────────────────────────────
 function renderChips() {
   const el = $('chip-area');
@@ -384,6 +403,7 @@ window.toggleMember = (id) => {
   const m = members.find(x => x.id === id); if (!m) return;
   if (selectedMembers[id]) delete selectedMembers[id];
   else selectedMembers[id] = { name: m.name, role: '' };
+  $('who-err').hidden = true;
   renderChips();
   renderRoleSection();
 };
@@ -392,7 +412,9 @@ window.setRole = (id, value) => { if (selectedMembers[id]) selectedMembers[id].r
 function renderRoleSection() {
   const sec = $('role-section');
   const sel = Object.entries(selectedMembers);
-  if (!sel.length) { sec.innerHTML = ''; return; }
+  renderWeekForm();
+  // with one person there is nothing to split up
+  if (sel.length < 2 && !sel.some(([, m]) => m.role)) { sec.innerHTML = ''; return; }
   sec.innerHTML = `<div class="wd-lab">Each person's part <span class="opt">optional</span></div>` +
     sel.map(([id, m]) =>
       `<div class="wd-role"><span>${esc(m.name.split(' ')[0])}</span>
@@ -403,15 +425,45 @@ function renderRoleSection() {
 window.setTaskType = (type, fromUser) => {
   selectedTaskType = type;
   const mbc = type === 'mbc';
-  $('type-mbc').classList.toggle('on', mbc);       $('type-mbc').setAttribute('aria-pressed', mbc);
-  $('type-individual').classList.toggle('on', !mbc); $('type-individual').setAttribute('aria-pressed', !mbc);
-  $('type-hint').textContent = mbc ? 'A team task, shown to everyone.' : 'A personal task. Only you see it.';
+  setSwitch('solo-sw', !mbc);
   $('who-wrap').hidden = !mbc;
-  $('strategic-wrap').hidden = !mbc;               // only team tasks reach a slide
+  $('strategic-sw').hidden = !mbc;                 // only team tasks reach a slide
   if (!mbc) setStrategicForm(false);
   // switching to Individual by hand drops any team picks, so they can't ride along unseen
-  if (!mbc && fromUser) { selectedMembers = {}; renderChips(); renderRoleSection(); }
+  if (fromUser) { if (mbc) pickMe(); else selectedMembers = {}; renderChips(); renderRoleSection(); }
+  $('who-err').hidden = true;
+  renderWeekForm(); renderMoreSum();
 };
+window.toggleSolo = () => setTaskType(selectedTaskType === 'mbc' ? 'individual' : 'mbc', true);
+function setSwitch(id, on) {
+  const b = $(id); b.setAttribute('aria-checked', String(!!on)); b.querySelector('.wd-sw').classList.toggle('on', !!on);
+}
+
+// ── PUT IT IN MY WEEK ──────────────────────────────────────────────────────
+// Without this a new task lands under "Not planned" and does not show in This
+// week. On by default unless it is due after this week; a tap decides for good.
+const forMe = () => selectedTaskType === 'individual' || !!(meInTeam() && selectedMembers[meInTeam().id]);
+const weekFull = () => activeSprintCount(sprintTaskIds) >= SPRINT_MAX;
+const weekOn = () => (weekChoice !== null ? weekChoice : !dueValue || dueValue <= weekEndStr());
+const goesInWeek = () => !editingId && !!MY_NAME && _sprintLoaded && !routineOnForm && forMe() && !weekFull() && weekOn();
+function renderWeekForm() {
+  $('week-wrap').hidden = !!editingId || !MY_NAME || !_sprintLoaded || routineOnForm || !forMe();
+  const full = weekFull(), note = $('week-note');
+  $('week-label').textContent = isWeekendPlanning() ? 'Put it in my next week' : 'Put it in my week';
+  $('week-sw').disabled = full;
+  note.hidden = !full; note.textContent = full ? 'Your week is full: ' + SPRINT_MAX + ' open tasks at most' : '';
+  setSwitch('week-sw', !full && weekOn());
+}
+window.toggleWeekForm = () => { weekChoice = !weekOn(); renderWeekForm(); };
+
+// what is set under More options, so nothing is hidden by the fold
+function renderMoreSum() {
+  const bits = [selectedPriority !== 'medium' ? { critical: 'Critical', high: 'High', low: 'Low' }[selectedPriority] + ' priority' : '',
+    routineOnForm ? 'repeats every week' : '', strategicOnForm ? 'strategic' : '', selectedTaskType === 'individual' ? 'just for me' : '',
+    $('f-start').value ? 'starts ' + dayMonth($('f-start').value) : ''].filter(Boolean).join(', ');
+  $('more-sum').textContent = bits ? bits[0].toUpperCase() + bits.slice(1) : 'Priority, repeat, strategic, start date';
+  $('more-sum').classList.toggle('set', !!bits);
+}
 
 // ── DUE DATE ───────────────────────────────────────────────────────────────
 function dueOptions() {
@@ -434,7 +486,7 @@ function renderDue() {
   inp.hidden = !pickOpen;
   inp.value = dueValue || '';
 }
-function setDue(v) { dueValue = v || ''; pickOpen = false; renderDue(); }
+function setDue(v) { dueValue = v || ''; pickOpen = false; renderDue(); renderWeekForm(); }
 window.setDueQuick = (v) => setDue(dueValue === v ? '' : v);   // tap again to clear
 window.openDuePick = () => {
   pickOpen = true; renderDue();
@@ -446,17 +498,17 @@ window.onDuePicked = (v) => setDue(v);
 // ── ROUTINE ────────────────────────────────────────────────────────────────
 function setRoutineForm(on) {
   routineOnForm = !!on;
-  const c = $('routine-chip'); c.classList.toggle('on', routineOnForm); c.setAttribute('aria-pressed', String(routineOnForm));
-  $('routine-hint').hidden = !routineOnForm;
+  setSwitch('routine-sw', routineOnForm);
   $('due-wrap').hidden = routineOnForm;            // a routine has no due date
+  renderWeekForm(); renderMoreSum();
 }
 window.toggleRoutine = () => setRoutineForm(!routineOnForm);
 
 // ── STRATEGIC ──────────────────────────────────────────────────────────────
 function setStrategicForm(on) {
   strategicOnForm = !!on;
-  const c = $('strategic-chip'); c.classList.toggle('on', strategicOnForm); c.setAttribute('aria-pressed', String(strategicOnForm));
-  $('strategic-hint').hidden = !strategicOnForm;
+  setSwitch('strategic-sw', strategicOnForm);
+  renderMoreSum();
 }
 window.toggleStrategic = () => setStrategicForm(!strategicOnForm);
 
@@ -466,8 +518,10 @@ function setPriority(p) {
   document.querySelectorAll('#p-row .wd-chip').forEach(b => {
     const on = b.dataset.p === p; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
   });
+  renderMoreSum();
 }
 window.setPriority = setPriority;
+window.renderMoreSum = renderMoreSum;
 
 window.toggleMore = (force) => {
   const body = $('more-body'), btn = $('more-toggle');
@@ -550,6 +604,10 @@ window.submitTask = async () => {
   const label   = $('f-task').value.trim();
   const project = $('f-project')?.value.trim() || '';
   if (!label) { shake('f-task'); return; }
+  // a team task with nobody on it would show in no one's list
+  if (!editingId && selectedTaskType === 'mbc' && !Object.keys(selectedMembers).length) {
+    $('who-err').hidden = false; $('who-wrap').scrollIntoView({ block: 'center', behavior: 'smooth' }); return;
+  }
 
   const startDate = $('f-start').value || null;
   const routine = routineOnForm;
@@ -581,10 +639,10 @@ window.submitTask = async () => {
       const dupes = findDuplicates(label, project);
       if (dupes.length) {
         btn.disabled = false; btn.textContent = 'Add task';
-        showDupModal(dupes, { label, project, priority: selectedPriority, members: finalMembers, startDate, dueDate, taskType: selectedTaskType, routine, strategic });
+        showDupModal(dupes, { label, project, priority: selectedPriority, members: finalMembers, startDate, dueDate, taskType: selectedTaskType, routine, strategic, week: goesInWeek() });
         return;
       }
-      await _doSave({ label, project, priority: selectedPriority, members: finalMembers, startDate, dueDate, taskType: selectedTaskType, routine, strategic });
+      await _doSave({ label, project, priority: selectedPriority, members: finalMembers, startDate, dueDate, taskType: selectedTaskType, routine, strategic, week: goesInWeek() });
       if (MY_NAME && finalMembers.some(m => sameName(m.name, MY_NAME))) playTaskAssigned();
     }
     renderTaskList();
@@ -594,11 +652,12 @@ window.submitTask = async () => {
   btn.textContent = editingId ? 'Update task' : 'Add task';
 };
 
-async function _doSave({ label, project, priority, members: finalMembers, startDate, dueDate, taskType, routine, strategic }) {
+async function _doSave({ label, project, priority, members: finalMembers, startDate, dueDate, taskType, routine, strategic, week }) {
   const extra = { ...(routine ? routineOn() : {}), ...(strategic ? { strategic: true } : {}) };
   const id = await fbAddTask({ label, project, priority, members: finalMembers, dueDate: startDate, taskDueDate: dueDate, taskType, ...extra });
   tasks.unshift({ id, label, project, priority, members: finalMembers, dueDate: startDate, taskDueDate: dueDate, taskType, ...extra, status: 'todo', memberStatus: {} });
-  toast('Task added');
+  if (week && !weekFull()) { sprintTaskIds.add(id); saveSprint(); toast(isWeekendPlanning() ? 'Added to your next week' : 'Added to your week'); }
+  else toast('Task added');
   resetForm();
   updateProjectSuggestions();
   renderTaskList();
@@ -619,7 +678,8 @@ window.editTask = (id) => {
   selectedMembers = {};
   (t.members || []).forEach(m => { selectedMembers[m.id] = { name: m.name, role: m.role || '' }; });
   renderChips(); renderRoleSection();
-  toggleMore(!!t.dueDate);
+  toggleMore(!!t.dueDate || isRoutine(t) || t.strategic === true || t.taskType === 'individual' || (t.priority || 'medium') !== 'medium');
+  renderMoreSum();
   $('add-title').textContent = 'Edit task';
   $('edit-badge').hidden = false;
   $('cancel-btn').hidden = false;
@@ -628,7 +688,7 @@ window.editTask = (id) => {
   $('f-task').focus({ preventScroll: true });
 };
 window.cancelEdit = () => {
-  editingId = null; resetForm();
+  editingId = null; resetForm(); toggleMore(false);
   $('add-title').textContent = 'Add task';
   $('edit-badge').hidden = true;
   $('cancel-btn').hidden = true;
@@ -644,8 +704,10 @@ function resetForm() {
   setDue('');
   setRoutineForm(false);
   setStrategicForm(false);
-  selectedMembers = {};
+  weekChoice = null;
+  pickMe();
   setPriority('medium');
+  $('who-err').hidden = true;
   renderChips(); renderRoleSection();
 }
 
@@ -810,7 +872,7 @@ function renderTaskList() {
   const later = open.filter(t => { const d = dayDiff(t.taskDueDate); return d != null && d > 0; });
   const nodate = open.filter(t => dayDiff(t.taskDueDate) == null);
 
-  let html = groupHTML('Late', late, 'late') + groupHTML('Today', today) + groupHTML('Later', later) + groupHTML('No due date', nodate) + groupHTML('Routine', routines);
+  let html = groupHTML('Late', late, 'late') + groupHTML('Today', today) + groupHTML('Later', later) + groupHTML('No due date', nodate) + groupHTML('Every week', routines, 'routine');
   if (!openAll.length) html = '<div class="wd-empty"><b>All clear</b>Nothing open right now.</div>';
 
   const chips = [];
@@ -868,17 +930,16 @@ function addSheetHTML(t) {
     ? `<div class="wd-ts-due">${ICON.calendar}<span>${esc(longDate(t.taskDueDate))}</span>${d < 0 && st !== 'done' ? `<span class="late">${esc(dueLabel(t.taskDueDate))}</span>` : ''}</div>` : '';
   const startLine = t.dueDate ? `<div class="wd-sheet-sub" style="margin-top:8px">Starts ${esc(longDate(t.dueDate))}</div>` : '';
   const people = (t.members || []).length
-    ? `<div class="wd-lab">People</div>` + (t.members || []).map(m =>
-        `<div class="wd-ppl"><div class="wd-av sm quiet">${esc(initials(m.name))}</div><div class="who"><b>${esc(m.name)}</b><span class="r">${m.role ? esc(m.role) : 'No task set'}</span></div></div>`).join('')
+    ? `<div class="wd-lab">People</div>` + (t.members || []).map(m => {
+        const set = memberSprintCache[m.name.toLowerCase()], in_ = !!set?.has(t.id);
+        const mid = members.find(mm => sameName(mm.name, m.name))?.id || m.id;
+        const wk = isAdminUser() && _memberSprintCacheLoaded && !routine && st !== 'done' && !sameName(m.name, MY_NAME);
+        return `<div class="wd-ppl"><div class="wd-av sm quiet">${esc(initials(m.name))}</div><div class="who"><b>${esc(m.name)}</b>${m.role ? `<span class="r">${esc(m.role)}</span>` : ''}</div>${wk
+          ? `<button type="button" class="wd-add wk${in_ ? ' on' : ''}" aria-pressed="${in_}" aria-label="${in_ ? 'In' : 'Add to'} ${esc(m.name)}’s week" onclick="toggleMemberSprintTask('${mid}','${t.id}')">${in_ ? ICON.check + 'In their week' : 'Add to their week'}</button>` : ''}</div>`;
+      }).join('')
     : '';
-  const weekBtn = mine && st !== 'done' && !routine
-    ? `<button type="button" class="wd-btn s" ${full ? 'disabled title="Your week is full"' : ''} onclick="toggleSprintTask('${t.id}')">${inWeek ? 'Remove from my week' : full ? 'My week is full' : 'Add to my week'}</button>` : '';
-  const teammateWeek = isAdminUser() && !routine && st !== 'done'
-    ? (t.members || []).filter(x => !sameName(x.name, MY_NAME)).map(x => {
-        const set = memberSprintCache[x.name.toLowerCase()] || new Set();
-        const mid = members.find(mm => sameName(mm.name, x.name))?.id || x.id;
-        return `<button type="button" class="wd-btn s" onclick="toggleMemberSprintTask('${mid}','${t.id}')">${set.has(t.id) ? 'Remove from ' + esc(x.name) + '’s week' : 'Add to ' + esc(x.name) + '’s week'}</button>`;
-      }).join('') : '';
+  const weekRow = mine && st !== 'done' && !routine
+    ? `<button type="button" class="wd-mrow" role="switch" aria-checked="${inWeek}"${full ? ' disabled' : ''} onclick="toggleSprintTask('${t.id}')"><span>${isWeekendPlanning() ? 'In my next week' : 'In my week'}${full ? '<small>Your week is full</small>' : ''}</span><span class="wd-sw${inWeek ? ' on' : ''}"></span></button>` : '';
   return `
     <div class="wd-sheet-title">${starOf(t)}${esc(t.label)}</div>
     <div class="wd-sheet-sub"><span class="wd-pd" style="--proj:${projHue(t.project)}"></span>${esc(t.project || 'No project')}</div>
@@ -886,9 +947,9 @@ function addSheetHTML(t) {
     <div class="wd-lab">Status</div>
     <div class="wd-seg four" role="group" aria-label="Status">${['todo', 'inprog', 'onhold', 'done'].map(s =>
       `<button type="button" class="${s === st ? 'on' : ''}" aria-pressed="${s === st}" onclick="setStatus('${t.id}','${s}')">${STATUS_LABEL[s]}</button>`).join('')}</div>
+    <div class="wd-rows">${weekRow}<button type="button" class="wd-mrow" onclick="sheetEdit('${t.id}')">Edit details<span class="v">${PRIO_LABEL[t.priority || 'medium']} priority</span>${ICON.chevron}</button></div>
     ${people}
-    <div class="wd-btns" style="margin-top:18px"><button type="button" class="wd-btn s" onclick="sheetEdit('${t.id}')">Edit details</button>${weekBtn}${teammateWeek}</div>
-    <button type="button" class="wd-btn s danger" onclick="sheetDelete('${t.id}')">Delete task</button>`;
+    <button type="button" class="wd-del" onclick="sheetDelete('${t.id}')">Delete task</button>`;
 }
 window.openAddSheet = (id) => {
   const t = findTask(id); if (!t) return;

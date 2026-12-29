@@ -14,7 +14,7 @@
 <script>/* set the skin before first paint (js/theme.js owns the rest) */(function(){var c='theme-light';try{var m=localStorage.getItem('wd_mode')||'auto';if(m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))c='theme-dark';}catch(e){}document.documentElement.classList.add(c);})();</script>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/themes.css">
-<link rel="stylesheet" href="css/ui.css?v=20261101">
+<link rel="stylesheet" href="css/ui.css?v=20261230">
 </head>
 <body>
 <div class="wd-page" id="main" role="main">
@@ -32,7 +32,7 @@
   </div>
   <div class="wd-sub">
     <span id="cal-sub">&nbsp;</span>
-    <button type="button" class="wd-link" id="view-btn" onclick="toggleView()">Landscape view</button>
+    <button type="button" class="wd-link" id="view-btn" onclick="toggleView()">Show names</button>
   </div>
 
   <div class="wd-filter-chips cal-filter" id="cal-filter" role="group" aria-label="Filter by type"></div>
@@ -41,6 +41,8 @@
     <div class="cal-dow" id="cal-dow"></div>
     <div class="cal-days" id="cal-days"></div>
   </div>
+
+  <section class="cal-next" id="cal-next" aria-label="Coming up" hidden></section>
 
   <section class="wd-all cal-hist">
     <button type="button" class="wd-disc" id="hist-toggle" aria-expanded="false" aria-controls="hist-body" onclick="toggleHistory()">
@@ -53,7 +55,7 @@
 <script type="module">
 import { onUserReady, saveCalendarData, onCalendarDataChanged, addTask, getMembers } from './js/firebase.js';
 import { initShell } from './js/shell.js';
-import { esc, ICON, glyphSVG, openSheet, closeSheet, sheetBody, showUndo, showNote, localDateStr } from './js/ui.js';
+import { esc, ICON, glyphSVG, openSheet, closeSheet, sheetBody, showUndo, showNote, localDateStr, dayDiff, shortDate } from './js/ui.js';
 
 const $ = id => document.getElementById(id);
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -114,7 +116,7 @@ function renderFilter() {
 function applyView() {
   const wide = calView === 'landscape';
   document.body.classList.toggle('cal-wide', wide);
-  $('view-btn').textContent = wide ? 'Portrait view' : 'Landscape view';
+  $('view-btn').textContent = wide ? 'Hide names' : 'Show names';
 }
 window.toggleView = () => {
   calView = calView === 'landscape' ? 'portrait' : 'landscape';
@@ -192,7 +194,28 @@ function renderCalendar() {
   const grid = $('cal-days');
   grid.className = 'cal-days' + (wide ? ' wide' : '');
   grid.innerHTML = cells.join('');
+  renderNext();
   updateHistory();
+}
+
+// ── coming up ──────────────────────────────────────────────────────────────
+// The next five planned items by name, whatever month is on screen. Anything
+// delayed in the last 30 days comes first, because it still needs a new date.
+function renderNext() {
+  const el = $('cal-next'), t0 = localDateStr();
+  const back = new Date(); back.setDate(back.getDate() - 30);
+  const all = Object.entries(events).flatMap(([date, arr]) => arr.map(e => ({ ...e, date })))
+    .filter(e => activeFilter === 'All' || typeKey(e.type) === activeFilter).sort((a, b) => a.date.localeCompare(b.date));
+  const late = all.filter(e => e.status === 'Delayed' && e.date >= localDateStr(back));
+  const next = all.filter(e => (e.status || 'Planned') === 'Planned' && e.date >= t0);
+  const list = [...late, ...next.slice(0, 5)];
+  el.hidden = !list.length;
+  if (!list.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `<h2 class="cal-next-h">Coming up</h2>` + list.map(e => {
+    const isLate = e.status === 'Delayed', d = dayDiff(e.date);
+    const when = isLate ? 'Delayed' : d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : shortDate(e.date);
+    return `<button type="button" class="cal-next-r${isLate ? ' late' : ''}" data-d="${e.date}">${typeGlyph(e.type, 14, isLate ? ' ev-late' : '')}<span class="b"><b>${esc(e.subject)}</b><small>${esc([typeKey(e.type), e.people].filter(Boolean).join(', '))}</small></span><span class="w">${when}</span></button>`;
+  }).join('');
 }
 
 window.prevMonth = () => { if (viewMonth === 0) { viewMonth = 11; viewYear--; } else viewMonth--; renderCalendar(); };
@@ -418,6 +441,7 @@ function renderHistory() {
 
 // ── wiring ─────────────────────────────────────────────────────────────────
 $('cal-days').addEventListener('click', e => { const c = e.target.closest('.cal-day'); if (c) window.openDay(c.dataset.d); });
+$('cal-next').addEventListener('click', e => { const r = e.target.closest('[data-d]'); if (r) window.openDay(r.dataset.d); });
 $('cal-filter').addEventListener('click', e => {
   const b = e.target.closest('button[data-type]'); if (!b) return;
   activeFilter = b.dataset.type; renderFilter(); renderCalendar(); haptic(4);

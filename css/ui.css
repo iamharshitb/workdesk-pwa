@@ -44,7 +44,7 @@ html.theme-dark .wd-sub { font-size: 15.5px; color: #E6EDFF; }
 .wd-clocks i:first-child { margin-left: 0; }
 
 .wd-icon-btn {
-  width: 44px; height: 44px; border-radius: 50%; margin-right: -8px; flex: none;
+  width: 44px; height: 44px; border-radius: 50%; flex: none;
   display: grid; place-items: center; cursor: pointer; color: var(--text);
   background: none; border: 1px solid var(--border);
 }
@@ -70,12 +70,7 @@ html.theme-dark .wd-seg { background: var(--bg3); border-radius: var(--pill); pa
 html.theme-dark .wd-seg button { flex: 1; height: 38px; border-radius: var(--pill); text-align: center; font: 500 15px var(--sans); color: var(--text2); background: none; border: 0; cursor: pointer; }
 html.theme-dark .wd-seg button.on { background: var(--blue); color: #fff; }
 
-/* ── SUMMARY LINE + RING ───────────────────────────────────────────────── */
-.wd-sum { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 20px 4px; }
-.wd-sum .t { font-size: 17px; font-weight: 500; line-height: 1.3; color: var(--text); }
-.wd-sum .t b { font-weight: 600; }
-html.theme-light .wd-sum .t b.late { color: var(--late); }
-.wd-sum .s { font-size: 13.5px; color: var(--text2); margin-top: 2px; }
+/* ── RING (Projects, Report) ───────────────────────────────────────────── */
 .wd-ring { position: relative; flex: none; }
 .wd-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 600; font-size: 14px; color: var(--text); }
 .wd-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
@@ -86,7 +81,7 @@ html.theme-dark .wd-ring .trk { stroke: var(--border2); }
 /* ── GROUPS + TASK ROWS ────────────────────────────────────────────────── */
 .wd-gh { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px 2px; font-size: 13px; font-weight: 600; color: var(--text2); }
 html.theme-light .wd-gh.late { color: var(--late); }
-html.theme-dark .wd-gh { font-size: 14px; font-weight: 700; padding: 24px 28px 10px; color: var(--text2); }
+html.theme-dark .wd-gh { font-size: 14px; font-weight: 700; padding: 18px 28px 8px; color: var(--text2); }
 html.theme-dark .wd-gh.late { color: var(--late); }
 
 .wd-g { display: inline-flex; color: var(--proj, var(--text)); background: none; border: 0; padding: 0; cursor: pointer; flex: none; border-radius: 50%; }
@@ -125,7 +120,7 @@ html.theme-dark .wd-tasks { margin: 0 16px; background: var(--bg2); border-radiu
 html.theme-dark .wd-tasks.flat { margin: 0; background: none; border-radius: 0; padding: 0; }
 html.theme-dark .wd-task {
   grid-template-columns: 20px 1fr auto; grid-template-areas: "g t t" "g m d";
-  min-height: 66px; padding: 14px 24px 14px 22px; align-content: center; row-gap: 2px;
+  min-height: 60px; padding: 11px 24px 11px 22px; align-content: center; row-gap: 2px;
 }
 html.theme-dark .wd-task + .wd-task::before { content: ''; position: absolute; left: 58px; right: 24px; top: 0; height: 1px; background: var(--border); }
 html.theme-dark .wd-task .tt { font-size: 16px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -135,9 +130,6 @@ html.theme-dark .wd-task.u-late .due { color: var(--late); font-weight: 700; }
 html.theme-dark .wd-task.u-today .due { color: var(--text); font-weight: 700; }
 html.theme-dark .wd-task.u-hold .tt, html.theme-dark .wd-task.u-done .tt { color: var(--text2); }
 html.theme-dark .wd-task:active { background: var(--bg3); }
-
-/* the week as ten pills lives in the dark hero only (see AZURE below) */
-.wd-slots { display: none; }
 
 /* folded groups: Backlog / On hold / Done */
 .wd-folds { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px 0; }
@@ -278,11 +270,10 @@ html.theme-dark .wd-skel i, html.theme-dark .wd-skel b { background: var(--bg3);
 .wd-mem { position: relative; display: flex; align-items: center; gap: 16px; padding: 11px 20px; width: 100%; text-align: left; background: none; border: 0; cursor: pointer; font-family: var(--sans); color: var(--text); }
 html.theme-light .wd-mem::after { content: ''; position: absolute; left: 70px; right: 0; bottom: 0; height: 1px; background: var(--border); }
 html.theme-dark .wd-mem { padding: 11px 22px; }
-.wd-mem .nm { font-size: 16.5px; font-weight: 500; line-height: 1.2; }
-.wd-mem .mt { font-size: 13.5px; color: var(--text2); margin-top: 1px; }
+.wd-mem .nm { display: block; font-size: 16.5px; font-weight: 500; line-height: 1.2; }
+.wd-mem .mt { display: block; font-size: 13.5px; color: var(--text2); margin-top: 1px; }
 .wd-mem .mt b { font-weight: 600; }
-html.theme-light .wd-mem .mt b { color: var(--late); }
-html.theme-dark .wd-mem .mt b { color: var(--text); }
+.wd-mem .mt b { color: var(--late); }
 .wd-mem .who { flex: 1; min-width: 0; }
 .wd-mem .ch { flex: none; color: var(--text2); transition: transform var(--dur-base) var(--ease-out); }
 .wd-mem[aria-expanded="true"] .ch { transform: rotate(90deg); }
@@ -292,11 +283,6 @@ html.theme-dark .wd-sub-task { padding-left: 68px; padding-right: 22px; }
 .wd-sub-task .tt { font-size: 15.5px; font-weight: 500; line-height: 20px; overflow-wrap: anywhere; }
 .wd-sub-task .meta { font-size: 13px; color: var(--text2); margin-top: 1px; }
 .wd-sub-task .meta b { font-weight: 600; color: var(--late); }
-html.theme-dark .wd-sub-task .meta b { color: var(--text); }
-.wd-tick { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; background: none; border: 1px solid var(--text); color: var(--text); cursor: pointer; }
-html.theme-dark .wd-tick { background: var(--bg3); border: 0; color: var(--text2); }
-html.theme-dark .wd-tick:active { background: var(--border2); color: var(--text); }
-.wd-tick svg { width: 18px; height: 18px; }
 .wd-team-sep { height: 6px; }
 /* Team tab: finished work sits behind one quiet row under each person */
 .wd-sub-task.is-done .tt { color: var(--text2); text-decoration: line-through; text-decoration-thickness: 1px; }
@@ -318,7 +304,6 @@ html.theme-light .wd-ts-status .wd-g { color: var(--proj, var(--text)); }
 .wd-btns { margin-top: 12px; }
 .wd-ppl .wd-g { margin-left: auto; }
 .wd-ppl .rbtn { background: none; border: 0; padding: 8px 0 8px 8px; font: 600 13px var(--sans); color: var(--text2); text-decoration: underline; cursor: pointer; }
-.wd-ppl .wd-tick { margin-left: auto; }
 .wd-note-link { display: block; margin-top: 6px; font-size: 13px; color: var(--text2); }
 
 /* modals that must stack above sheets */
@@ -613,9 +598,9 @@ html .modal-inp { width: 100%; }
 .wd-btn[hidden] { display: none; }
 
 .cal-h1 { font-size: 34px; min-width: 0; }
-html.theme-dark .cal-h1 { font-size: 36px; }
+html.theme-dark .cal-h1 { font-size: 30px; white-space: nowrap; }
 .cal-h1 .yr { color: var(--text2); }
-.cal-nav { display: flex; gap: 6px; margin-right: -8px; flex: none; }
+.cal-nav { display: flex; gap: 6px; flex: none; }
 .cal-nav .wd-icon-btn { margin: 0; width: 42px; height: 42px; }
 .wd-sub #view-btn { padding-right: 0; flex: none; }
 .cal-filter { padding: 0 20px 2px; margin-top: 14px; }
@@ -852,11 +837,7 @@ html.theme-dark .rpt-charts { padding: 6px 16px 0; }
    everything else folded. Task rows, folds and the team list are the Report
    components (.rpt-*). Colour is the project's hue on its dot and glyphs only.
    ═══════════════════════════════════════════════════════════════════════════ */
-.prj-chips { padding: 0 20px 2px; margin-top: 14px; }
-.prj-chips[hidden], .prj-done[hidden] { display: none; }
-.prj-chips .wd-chip { gap: 8px; }
-.prj-late { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--late); }
-html.theme-dark .prj-late { background: currentColor; }
+.prj-done[hidden] { display: none; }
 
 .prj-head { padding: 22px 20px 0; }
 .prj-name { display: flex; align-items: flex-start; gap: 10px; font-size: 27px; line-height: 1.18; font-weight: 300; letter-spacing: -.025em; color: var(--text); }
@@ -888,8 +869,6 @@ html.theme-dark .prj-crow { padding-left: 22px; padding-right: 22px; }
 .wd-sub.prj-subrow { flex-wrap: wrap; row-gap: 6px; }
 .prj-subrow #prj-sub { white-space: nowrap; }
 .prj-sub-r { margin-left: auto; }
-.prj-merge-link { display: inline-block; margin: 14px 0 0 20px; padding-left: 0; }
-body.proj-wide .prj-merge-link { margin-left: 0; }
 .prj-sug { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
 .prj-sug:first-of-type { border-top: 0; }
 .prj-sug .sb { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -1076,30 +1055,23 @@ html.theme-dark .wd-tabs { background: rgba(8,8,21,.55); box-shadow: inset 0 0 0
 html.theme-dark .wd-tabs button { font-weight: 600; color: #D5DEFA; }
 html.theme-dark .wd-tabs button.on { background: var(--blue); color: #fff; }
 
-/* the glass hero: a numeral, ten week slots, one line of status */
-.wd-sum .lab, .wd-sum .num, .wd-qa, .prj-stats { display: none; }
-html.theme-dark .wd-sum {
-  position: relative; overflow: hidden; flex-wrap: wrap; align-items: flex-start; row-gap: 0;
-  margin: 18px 16px 0; padding: 22px; border-radius: 26px; color: #fff;
+/* the glass hero: how much of the week is done, one bar per task */
+.wd-qa, .prj-stats { display: none; }
+html.theme-dark .wd-prog {
+  position: relative; overflow: hidden; margin: 16px 16px 0; padding: 14px 20px 18px; border-radius: 24px; color: #fff;
   background: linear-gradient(160deg, #3470E0 0%, #2C5FCF 40%, #2549B4 100%);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.42), inset 0 0 0 1px rgba(255,255,255,.14);
 }
-html.theme-dark .wd-sum::before { content: ''; position: absolute; right: -70px; top: -120px; width: 280px; height: 280px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.22), rgba(255,255,255,0)); pointer-events: none; }
-html.theme-dark .wd-sum > div:first-child { flex: 1; min-width: 0; }
-html.theme-dark .wd-sum > .wd-ring { display: none; }
-html.theme-dark .wd-sum .lab { display: block; position: relative; font-size: 13.5px; font-weight: 600; color: #fff; }
-html.theme-dark .wd-sum .num { display: block; position: relative; margin-top: 2px; font-size: 60px; font-weight: 800; letter-spacing: -.045em; line-height: 1.04; color: #fff; }
-html.theme-dark .wd-sum .num i { font-style: normal; font-weight: 700; color: rgba(255,255,255,.74); }
-html.theme-dark .wd-sum .t { position: relative; margin-top: 16px; color: #fff; font-size: 17px; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; }
-html.theme-dark .wd-sum .t b { font-weight: 800; }
-html.theme-dark .wd-sum .t b.late { color: #fff; }
-html.theme-dark .wd-sum .s { position: relative; margin-top: 3px; color: rgba(255,255,255,.9); font-size: 13px; }
-html.theme-dark .wd-slots { position: relative; display: flex; gap: 4px; width: 100%; margin-top: 16px; }
-html.theme-dark .wd-slots i { flex: 1; height: 8px; border-radius: 4px; background: #fff; }
-html.theme-dark .wd-slots i.free { border: 0; background: rgba(255,255,255,.4); }
+html.theme-dark .wd-prog::before { content: ''; position: absolute; right: -70px; top: -160px; width: 280px; height: 280px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.16), rgba(255,255,255,0)); pointer-events: none; }
+html.theme-dark .wd-prog > * { position: relative; }
+html.theme-dark .wd-prog .n { font-weight: 600; color: #fff; }
+html.theme-dark .wd-prog .n b { font-size: 44px; font-weight: 800; letter-spacing: -.045em; margin-right: 4px; }
+html.theme-dark .wd-prog .t, html.theme-dark .wd-prog .t b.late { color: #fff; font-weight: 700; }
+html.theme-dark .wd-prog .wd-segs i { background: rgba(255,255,255,.34); }
+html.theme-dark .wd-prog .wd-segs i.d { background: #fff; }
 
-/* round quick actions under the hero (Home) */
-html.theme-dark .wd-qa { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 22px 16px 0; }
+/* round quick actions at the foot of Home */
+html.theme-dark .wd-qa { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 30px 16px 0; }
 html.theme-dark .wd-qa-b { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 0; background: none; border: 0; color: var(--text2); font: 500 12px var(--sans); cursor: pointer; }
 html.theme-dark .wd-qa-b i { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; color: #fff;
   background: linear-gradient(160deg, #4B83F0, #2A63D8); box-shadow: inset 0 1px 0 rgba(255,255,255,.34); }
@@ -1108,8 +1080,6 @@ html.theme-dark .wd-qa-b:active i { filter: brightness(1.12); transform: scale(.
 /* navy cards, rows, ticks, links */
 html.theme-dark .wd-task + .wd-task::before { background: rgba(255,255,255,.07); }
 html.theme-dark .wd-task.u-done .wd-g { color: var(--neon); }
-html.theme-dark .wd-tick { background: var(--blue); color: #fff; }
-html.theme-dark .wd-tick:active { background: #2860C4; color: #fff; }
 html.theme-dark .wd-link { color: var(--neon); text-decoration: underline; text-underline-offset: 3px; }
 html.theme-dark .wd-link:active { color: var(--text); }
 html.theme-dark .wd-sub .wd-link, html.theme-dark .prj-sub-r .wd-link { color: #fff; }
@@ -1208,8 +1178,6 @@ html.theme-dark body, html.theme-dark input, html.theme-dark textarea, html.them
 html.theme-dark .rpt-fold > .wd-disc,
 html.theme-dark #hist-toggle { width: calc(100% - 32px); margin-left: 16px; margin-right: 16px; padding: 0 26px; }
 html.theme-dark body.proj-wide .prj-panel.has .rpt-fold > .wd-disc { padding: 0 22px; }
-/* month arrows end on the same 20px as the avatar above them */
-html.theme-dark .cal-nav { margin-right: 0; }
 /* the title field is a pill, so its label needs the air an underline field gets from its padding */
 html.theme-dark .wd-ask .wd-lab { display: block; margin-bottom: 12px; }
 /* Backup has no 16px cards, so its history card follows the drop zone and buttons above it */
@@ -1244,3 +1212,132 @@ html.theme-dark .bk-hist { margin-left: 20px; margin-right: 20px; }
 .wd-lw b { font-weight: 600; color: var(--text); }
 .wd-lw-sub { padding: 10px 22px 2px 66px; font-size: 13px; font-weight: 600; color: var(--text2); }
 html.theme-dark .wd-lw, html.theme-dark .wd-lw-sub { padding-left: 68px; }
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SIMPLER (Dec 2026): progress, planning, task sheet, Add, Coming up, project list
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* one bar per task, filled when done */
+.wd-segs { display: flex; gap: 4px; margin-top: 8px; }
+.wd-segs i { flex: 1; min-width: 2px; height: 7px; border-radius: 4px; background: var(--border); }
+.wd-segs i.d { background: var(--text); }
+.wd-segs.sm { max-width: 200px; margin: 6px 0 4px; }
+.wd-segs.sm i { height: 5px; max-width: 34px; }
+html.theme-dark .wd-segs.sm i { background: #38427A; }
+html.theme-dark .wd-segs.sm i.d { background: var(--neon); }
+
+.wd-prog { padding: 16px 20px 6px; }
+.wd-prog .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.wd-prog .n { font-size: 17px; font-weight: 500; white-space: nowrap; color: var(--text); }
+.wd-prog .n b { margin-right: 2px; font-size: 34px; font-weight: 300; letter-spacing: -.03em; }
+.wd-prog .t { font-size: 15px; font-weight: 500; text-align: right; color: var(--text); }
+.wd-prog .t b.late { font-weight: 600; color: var(--late); }
+
+/* due work that is not in the week */
+.wd-nudge { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: calc(100% - 40px); margin: 12px 20px 2px; padding: 11px 12px 11px 14px; text-align: left; font-family: var(--sans); color: var(--text); background: var(--bg2); border: 0; border-radius: 12px; cursor: pointer; }
+.wd-nudge b { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.wd-nudge small { font-size: 13.5px; color: var(--text2); }
+.wd-nudge em { font-style: normal; font-weight: 600; color: var(--late); }
+.wd-nudge .go { flex: none; padding: 10px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; background: var(--text); color: var(--bg); }
+html.theme-dark .wd-nudge { width: calc(100% - 32px); margin: 12px 16px 0; padding: 12px 14px 12px 20px; border-radius: 24px; }
+html.theme-dark .wd-nudge .go { border-radius: var(--pill); background: var(--blue); color: #fff; }
+.wd-btn.wd-empty-go { max-width: 260px; margin: 18px auto 0; }
+.wd-fold-act { padding: 10px 20px 4px; }
+html.theme-dark .wd-fold-act { padding: 0 16px 12px; }
+
+/* plan your week */
+.wd-plan-h { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin-top: 16px; font-size: 14px; font-weight: 600; color: var(--text2); }
+.wd-plan-row { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); }
+.wd-plan-row .b { flex: 1; min-width: 0; padding: 11px 0; text-align: left; font-family: var(--sans); color: var(--text); background: none; border: 0; cursor: pointer; }
+.wd-plan-row .b b { display: block; font-size: 16px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.wd-plan-row .b span { font-size: 13.5px; color: var(--text2); }
+.wd-plan-row .b i { font-style: normal; }
+.wd-plan-row .b i.late { font-weight: 600; color: var(--late); }
+.wd-add { flex: none; display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 76px; height: 44px; padding: 0 14px; font: 600 15px var(--sans); color: var(--text); background: none; border: 1px solid var(--border2); border-radius: 12px; cursor: pointer; }
+.wd-add svg { width: 16px; height: 16px; }
+.wd-add.on { border-color: transparent; background: var(--bg2); color: var(--text2); }
+.wd-add[disabled] { opacity: .4; cursor: default; }
+.wd-add.wk { height: 40px; font-size: 14px; font-weight: 500; }
+html.theme-dark .wd-add { border: 0; border-radius: var(--pill); background: var(--bg3); }
+html.theme-dark .wd-add.on { background: none; box-shadow: inset 0 0 0 1px var(--border2); }
+html.theme-dark .wd-sheet .wd-plan-row, html.theme-dark .wd-sheet .wd-ppl, html.theme-dark .wd-sheet .wd-mrow { border-bottom-color: var(--border2); }
+
+/* settings as a list: a switch, or the current value and a chevron */
+.wd-rows { margin-top: 14px; border-top: 1px solid var(--border); }
+html.theme-dark .wd-sheet .wd-rows { border-top-color: var(--border2); }
+.wd-rows:empty { display: none; }
+.wd-rows .wd-mrow:last-child { border-bottom: 1px solid var(--border); }
+.wd-mrow small, .wd-disc small { display: block; margin-top: 1px; font-size: 13.5px; font-weight: 400; line-height: 1.3; color: var(--text2); }
+.wd-mrow small[hidden], .wd-mrow[hidden] { display: none; }
+.wd-mrow { padding: 7px 0; }
+.wd-mrow .v + svg { width: 18px; margin-left: -6px; color: var(--text2); }
+.wd-mrow[disabled] { cursor: default; }
+.wd-mrow[disabled] .wd-sw { opacity: .45; }
+/* status is one switch, and quieter than the main button above it */
+.wd-seg.wd-st { margin-top: 12px; }
+html .wd-seg.wd-st button.on { background: var(--bg3); color: var(--text); font-weight: 600; }
+html.theme-dark .wd-seg.wd-st { background: rgba(0,0,12,.28); }
+html.theme-dark .wd-seg.wd-st button.on { background: #38427A; color: #fff; }
+.wd-ppl .wd-g { margin-left: 0; }
+.wd-ppl .wd-add { margin-left: auto; }
+.wd-del { display: block; margin: 16px auto 0; padding: 13px 18px; font: 500 15px var(--sans); color: var(--late); background: none; border: 0; cursor: pointer; }
+
+/* team: late work inside the folded "Not planned" row */
+.wd-team-done .lw.late { font-weight: 600; color: var(--late); }
+.wd-team-done[disabled] { cursor: default; }
+
+/* Add: the button stays in reach while the form is longer than the screen */
+.wd-stick { position: sticky; z-index: 20; bottom: calc(70px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 10px; margin: 14px -20px 0; padding: 14px 20px 12px; background: linear-gradient(to bottom, transparent, var(--bg) 14px); }
+html.theme-dark .wd-stick { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 160; }
+.wd-form .wd-stick .wd-btn { margin: 0; height: 50px; }
+.wd-form .wd-stick .wd-btn.s { flex: 0 0 104px; background: var(--bg); }
+html.theme-dark .wd-form .wd-stick .wd-btn.s { background: var(--bg3); }
+.wd-swrow { margin-top: 16px; border-top: 1px solid var(--border); }
+.wd-swrow[hidden] { display: none; }
+.wd-swrow .wd-mrow:last-child { border-bottom: 1px solid var(--border); }
+.wd-form .wd-disc { min-height: 60px; }
+.wd-disc small.set { color: var(--text); }
+#who-err { margin-top: 10px; }
+
+/* calendar: what is next, by name */
+.cal-next[hidden] { display: none; }
+.cal-next-h { padding: 22px 20px 4px; font-size: 19px; font-weight: 500; color: var(--text); }
+.cal-next-r { display: flex; align-items: center; gap: 14px; width: 100%; padding: 11px 20px; text-align: left; font-family: var(--sans); color: var(--text); background: none; border: 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+.cal-next-r .b { flex: 1; min-width: 0; }
+.cal-next-r b { display: block; font-size: 16px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.cal-next-r small { font-size: 13.5px; color: var(--text2); }
+.cal-next-r .w { flex: none; font-size: 14px; color: var(--text2); }
+.cal-next-r.late .w { font-weight: 600; color: var(--late); }
+html.theme-dark .cal-next { margin: 14px 16px 0; padding: 4px 0 8px; background: var(--bg2); border-radius: var(--rrr); }
+html.theme-dark .cal-next-h { padding-top: 14px; font-weight: 700; }
+html.theme-dark .cal-next-r:last-child { border-bottom: 0; }
+
+/* projects: the list, then one project */
+.prj-list { padding: 8px 20px 0; }
+.prj-row { display: block; width: 100%; padding: 14px 0; text-align: left; font-family: var(--sans); color: var(--text); background: none; border: 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+.prj-row .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.prj-row b { min-width: 0; font-size: 17px; font-weight: 500; overflow-wrap: anywhere; }
+.prj-row .hd span { flex: none; font-size: 14px; color: var(--text2); }
+.prj-row .br { display: block; height: 6px; margin-top: 9px; border-radius: 3px; background: var(--border); overflow: hidden; }
+.prj-row .br i { display: block; height: 100%; border-radius: 3px; background: var(--text); }
+html.theme-dark .prj-row .br { background: #38427A; }
+.prj-row .ln { display: block; margin-top: 6px; font-size: 14px; color: var(--text2); }
+.prj-row em { font-style: normal; font-weight: 600; color: var(--late); }
+html.theme-dark .prj-row .ln, html.theme-dark .prj-row .hd span { color: #E6EDFF; }   /* the first rows sit on the glow */
+.prj-back { display: flex; align-items: center; gap: 4px; min-height: 44px; margin: 6px 0 -10px 14px; padding: 0 10px 0 2px; font: 500 15px var(--sans); color: var(--text2); background: none; border: 0; cursor: pointer; }
+html.theme-dark .prj-back { color: #E6EDFF; }
+.prj-back[hidden], .wd-title[hidden], .wd-sub[hidden], .wd-link[hidden] { display: none; }
+.prj-acts .wd-btn.s[data-act="more"] { min-width: 96px; }
+
+/* laptop: my week and the team side by side */
+@media (min-width: 1000px) {
+  .home-page .wd-page { max-width: 1080px; display: grid; grid-template-columns: minmax(0, 1fr) 400px; column-gap: 56px; align-content: start; }
+  .home-page .wd-page > * { grid-column: 1 / -1; }
+  .home-page #home-mine { grid-column: 1; }
+  .home-page #home-team { grid-column: 2; padding-top: 14px; }
+  .home-page #home-team::before { content: 'Team'; display: block; padding: 6px 20px 10px; font-size: 19px; font-weight: 500; color: var(--text); }
+  .home-page .wd-page > .wd-tabs { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .wd-disc svg { transition: none; } }
+/* on Add the message sits above the sticky button, not on it */
+.add-page .toast { bottom: calc(166px + env(safe-area-inset-bottom, 0px)); }
