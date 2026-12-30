@@ -10,7 +10,7 @@
 <script>/* set the skin before first paint (js/theme.js owns the rest) */(function(){var c='theme-light';try{var m=localStorage.getItem('wd_look')||(localStorage.getItem('wd_mode')==='dark'?'dark':'light');if(m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))c='theme-dark';}catch(e){}document.documentElement.classList.add(c);})();</script>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/themes.css?v=20261231">
-<link rel="stylesheet" href="css/ui.css?v=20261231">
+<link rel="stylesheet" href="css/ui.css?v=20270101">
 <link rel="icon" href="icons/favicon.ico?v=2" sizes="32x32 48x48">
 <link rel="icon" href="icons/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
@@ -318,7 +318,7 @@ onUserReady(async () => {
   allTasksHistory = await getTasks();
 
   // Live listener (active tasks only — the 90-day archive filter is applied upstream)
-  onTasksChanged(({ tasks: liveTasks, changes }) => {
+  onTasksChanged(({ tasks: liveTasks, changes, live, catchUp, hold }) => {
     changes.forEach(({ type, task }) => {
       if (type === 'added') allTasksHistory.unshift(task);
       if (type === 'modified') {
@@ -328,10 +328,10 @@ onUserReady(async () => {
       if (type === 'removed') allTasksHistory = allTasksHistory.filter(t => t.id !== task.id);
     });
     tasks = liveTasks; _tasksReady = true;
-    rolloverRoutines(tasks, fbUpdateTask);   // a new week: routines come back as to do
+    rolloverRoutines(tasks, live === false && hold ? hold : fbUpdateTask);   // a new week: routines come back as to do
 
     // a new task that includes me: chime + a quiet note
-    changes.forEach(({ type, task }) => {
+    if (!catchUp) changes.forEach(({ type, task }) => {
       if (type === 'added' && MY_NAME && (task.members || []).some(m => sameName(m.name, MY_NAME))) {
         playTaskAssigned();
         toast('A new task is assigned to you');

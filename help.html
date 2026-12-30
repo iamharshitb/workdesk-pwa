@@ -14,7 +14,7 @@
 <script>/* set the skin before first paint (js/theme.js owns the rest) */(function(){var c='theme-light';try{var m=localStorage.getItem('wd_look')||(localStorage.getItem('wd_mode')==='dark'?'dark':'light');if(m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))c='theme-dark';}catch(e){}document.documentElement.classList.add(c);})();</script>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/themes.css?v=20261231">
-<link rel="stylesheet" href="css/ui.css?v=20261231">
+<link rel="stylesheet" href="css/ui.css?v=20270101">
 </head>
 <body>
 <div class="wd-page" id="main" role="main">
@@ -94,6 +94,17 @@
       <div class="hlp-i"><b>Focus timer</b><p>Start it from your profile on Home. While it runs, the time left shows at the top.</p></div>
       <div class="hlp-i"><b>Install as an app</b><p>On Android, open the site in Chrome, tap the menu, then Add to Home screen. On iPhone, open it in Safari, tap Share, then Add to Home Screen.</p></div>
       <div class="hlp-i"><b>Refresh</b><p>On Home, pull down from the top to refresh. Updates also arrive on their own.</p></div>
+    </div>
+  </div>
+
+  <div class="rpt-fold hlp-fold">
+    <button type="button" class="wd-disc" aria-expanded="false" aria-controls="hb-offline" data-fold="offline"><span>Working offline</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="hlp-body" id="hb-offline" hidden>
+      <div class="hlp-i"><b>What works</b><p>Every page opens and shows what this device last saw. You can add, edit and finish tasks, plan your week, change the calendar and add ideas and notes. A line at the top says when you are offline.</p></div>
+      <div class="hlp-i"><b>Sending</b><p>Changes are kept on this device and sent when it is back online and WorkDesk is open. Keep it open until the line at the top says all your changes are sent.</p></div>
+      <div class="hlp-i"><b>If two people change the same thing</b><p>Both changes are kept in the calendar, in a week and for each person’s part of a task. If both edit the same detail, such as one task’s name, the last one sent stays.</p></div>
+      <div class="hlp-i"><b>What needs a connection</b><p>The first visit on a new device, combining projects, and backup and restore. Notes on a task or an idea show offline only if you have opened them on this device before.</p></div>
+      <div class="hlp-i"><b>Shared computers</b><p>A copy of the team’s tasks stays in the browser. On a computer others use, clear the site’s data when you finish.</p></div>
     </div>
   </div>
 
