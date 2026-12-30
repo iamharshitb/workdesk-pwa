@@ -54,7 +54,7 @@ Rules:
 - Fonts are self-hosted in `fonts/` (Roboto variable Latin and Doto, both OFL). No Google Fonts request any more.
 - Tiles: `.wd-bento` > `.wd-tile` (`.hot`, `.pill`, `.mid`). Lists: a caps label (`.wd-gh`, `.rpt-h2`, `.wd-lab`) and one card. In sheets wrap rows in `.wd-card` or `.wd-rows`.
 - Bottom bar: `nav.wd-nav`, five filled icons, no labels (the approved picture), each with `aria-label` and `title`. Order unchanged. On a phone lying on its side it moves to the right edge (`max-height: 500px`).
-- Appearance is Light / Dark / Auto in `localStorage.wd_mode`; `theme.js` keeps `<meta name="theme-color">` in step.
+- Appearance is Light / Dark / Auto, **Light by default** (the user's call, Dec 2026), in `localStorage.wd_look`, written only when someone picks. The older `wd_mode` is read once more for `dark` and otherwise ignored, because it held `auto` for people who had never chosen. The inline head script on all eight pages and `readMode()` must agree. `theme.js` keeps `<meta name="theme-color">` in step.
 - **Icon:** a pie on a desk line on slate. `icon-mark.svg` (splash, player cards), `favicon.svg` (heavier), PNGs exported from the same glyph, maskables at 88%. Links carry `?v=2`; raise it if the artwork changes.
 
 **Home:** dotted "2/9" (label "2 of 9 done this week"), Done / Left / Today, then tiles: *Doing now* (the first started task; its circle, class `live`, ticks it and ripples), *Late* (scrolls to the late group), *To plan* (opens the plan sheet; replaces the nudge). More started tasks go to an *Also in progress* group. Easter eggs: tap the date 3 times for cards, the clocks 5 times for Snake.
@@ -194,7 +194,7 @@ workdesk-pwa/
     ├── sounds.js       — Audio functions (user's file, untouched by the redesign)
     ├── routines.js     — Routine helpers: weekKeyOf, isRoutine, rolloverRoutines (weekly reset), history count
     ├── slide.js        — Report "Create slide": ranking sheet, preview, PowerPoint export (PptxGenJS from jsDelivr)
-    ├── theme.js        — Light / Dark / Auto mode (wd_mode)
+    ├── theme.js        — Light / Dark / Auto mode (wd_look)
     ├── ui.js           — Shared helpers: glyphs, rings, sheets, undo toast, dates, projHue
     ├── pulse.js        — The pie and the dotted number (pieHTML, heroHTML)
     └── shell.js        — initShell(): theme, audio, avatar and profile sheet (all pages except Home)
@@ -310,7 +310,7 @@ Fires from inside `onTasksChanged`'s existing `type === 'added'` + `assignedToMe
 
 ## Themes
 
-One look, Pulse, in Light and Dark, chosen with Light / Dark / Auto (`wd_mode`). Tokens live in `css/themes.css`; everything else in `css/ui.css`.
+One look, Pulse, in Light and Dark, chosen with Light / Dark / Auto (`wd_look`, Light by default). Tokens live in `css/themes.css`; everything else in `css/ui.css`.
 
 ---
 

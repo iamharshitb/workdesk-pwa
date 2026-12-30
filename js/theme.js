@@ -4,9 +4,8 @@
 //
 // The resolved skin is a class on <html> (`theme-light` / `theme-dark`); all
 // colours and shapes live in css/themes.css as tokens. The user's choice is
-// stored as `wd_mode`. The old six themes were retired: a saved legacy
-// `wd_theme` is migrated once (dark-ish ones → dark, the rest → light) and then
-// removed.
+// stored as `wd_look`, written only when they pick. Without one it is light,
+// or dark for someone whose older saved theme was a dark one.
 
 export const THEMES = [
   { id: 'light', name: 'Light', sub: 'Grey canvas', bg: '#E3E1E6' },
@@ -19,23 +18,21 @@ export const MODES = [
 ];
 
 const LEGACY_DARK = new Set(['neudark', 'glass', 'industrial', 'ember', 'matrix', 'ios']);
-const MODE_KEY = 'wd_mode';
+const MODE_KEY = 'wd_look';
 const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 const listeners = new Set();
 
+// Light is the default. The choice used to live in `wd_mode`, which also got
+// 'auto' written to it for people who had never chosen, so an old 'auto' counts
+// as no choice. An old 'dark' is kept.
 function readMode() {
   try {
     const saved = localStorage.getItem(MODE_KEY);
-    if (saved === 'light' || saved === 'dark' || saved === 'auto') return saved;
-    const legacy = localStorage.getItem('wd_theme');
-    let mode = 'auto';
-    if (legacy) {
-      mode = LEGACY_DARK.has(legacy) ? 'dark' : 'light';
-      localStorage.removeItem('wd_theme');
-    }
-    localStorage.setItem(MODE_KEY, mode);
-    return mode;
-  } catch { return 'auto'; }
+    if (MODES.some(m => m.id === saved)) return saved;
+    const old = localStorage.getItem('wd_mode');
+    if (old) return old === 'dark' ? 'dark' : 'light';
+    return LEGACY_DARK.has(localStorage.getItem('wd_theme')) ? 'dark' : 'light';
+  } catch { return 'light'; }
 }
 
 let mode = readMode();
@@ -78,7 +75,7 @@ export function setMode(next) {
 
 // Kept for pages that still call it with a skin id.
 export function applyTheme(themeId) {
-  setMode(themeId === 'dark' ? 'dark' : themeId === 'light' ? 'light' : 'auto');
+  setMode(themeId === 'dark' ? 'dark' : themeId === 'auto' ? 'auto' : 'light');
 }
 
 export function onThemeChange(cb) { listeners.add(cb); return () => listeners.delete(cb); }
