@@ -11,7 +11,7 @@
 <script>/* set the skin before first paint (js/theme.js owns the rest) */(function(){var c='theme-light';try{var m=localStorage.getItem('wd_look')||(localStorage.getItem('wd_mode')==='dark'?'dark':'light');if(m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))c='theme-dark';}catch(e){}document.documentElement.classList.add(c);})();</script>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/themes.css?v=20261231">
-<link rel="stylesheet" href="css/ui.css?v=20261231">
+<link rel="stylesheet" href="css/ui.css?v=20270101">
 </head>
 <body>
 <div class="wd-page" id="main" role="main">
@@ -42,9 +42,10 @@
 import { onUserReady, WORKSPACE_ID } from './js/firebase.js';
 import { getApps } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import {
-  getFirestore, collection, doc, addDoc, updateDoc, deleteDoc,
-  onSnapshot, query, orderBy, serverTimestamp
+  getFirestore, collection, doc, setDoc, updateDoc, deleteDoc,
+  onSnapshot, query, orderBy, serverTimestamp, Timestamp, increment
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+import { sent, isOffline } from './js/net.js';
 import { initShell } from './js/shell.js';
 import { esc, initials, ICON, glyphSVG, openSheet, closeSheet, showNote } from './js/ui.js';
 
@@ -57,6 +58,9 @@ initShell();
 
 // Reuse the Firebase app that firebase.js already started.
 const db = getFirestore(getApps()[0]);
+// offline, the server's clock would give the moment of reconnecting
+const stamp = () => (isOffline() ? Timestamp.now() : serverTimestamp());
+const add = (col, data) => sent(setDoc(doc(col), data));
 const ideasCol = () => collection(db, 'workspaces', WORKSPACE_ID, 'ideas');
 const ideaDoc = id => doc(db, 'workspaces', WORKSPACE_ID, 'ideas', id);
 const notesCol = id => collection(db, 'workspaces', WORKSPACE_ID, 'ideas', id, 'notes');
@@ -93,7 +97,7 @@ function fmtTime(ts) {
 // ── load ───────────────────────────────────────────────────────────────────
 onUserReady(() => {
   onSnapshot(query(ideasCol(), orderBy('createdAt', 'desc')), snap => {
-    ideas = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    ideas = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }));
     loaded = true;
     render();
   }, err => { console.error('Ideas listener failed:', err); loaded = true; render(); });
@@ -156,8 +160,9 @@ function render() {
 function loadNotes(id) {
   if (notesByIdea[id]) { renderNotes(id); return; }
   renderNotes(id);                                  // "No notes yet" / loading state while the first snapshot arrives
-  noteUnsubs[id] = onSnapshot(query(notesCol(id), orderBy('createdAt', 'asc')), snap => {
-    notesByIdea[id] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  noteUnsubs[id] = onSnapshot(query(notesCol(id), orderBy('createdAt', 'asc')), { includeMetadataChanges: true }, snap => {
+    notesByIdea[id] = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }));
+    notesByIdea[id].saved = snap.metadata.fromCache;
     renderNotes(id);
   });
 }
@@ -166,7 +171,7 @@ function renderNotes(id) {
   if (!el) return;
   const notes = notesByIdea[id];
   if (!notes) { el.innerHTML = '<p class="idea-none">Loading notes…</p>'; return; }
-  if (!notes.length) { el.innerHTML = '<p class="idea-none">No notes yet. Add the first one.</p>'; return; }
+  if (!notes.length) { el.innerHTML = `<p class="idea-none">${notes.saved ? 'Notes show here once you are online.' : 'No notes yet. Add the first one.'}</p>`; return; }
   el.innerHTML = notes.map(n => `<div class="idea-note"><span class="wd-av sm quiet">${esc(initials(n.author || 'Team'))}</span><div><b>${esc(n.author || 'Team')}<i>${esc(fmtTime(n.createdAt))}</i></b><span>${esc(n.text)}</span></div></div>`).join('');
 }
 
@@ -176,9 +181,8 @@ async function addNote(id) {
   if (!text) return;
   inp.value = ''; delete drafts[id];
   try {
-    await addDoc(notesCol(id), { text, author: MY_NAME, createdAt: serverTimestamp() });
-    const idea = ideas.find(i => i.id === id);
-    await updateDoc(ideaDoc(id), { noteCount: (idea?.noteCount || 0) + 1 });
+    await add(notesCol(id), { text, author: MY_NAME, createdAt: stamp() });
+    await sent(updateDoc(ideaDoc(id), { noteCount: increment(1) }));
     haptic(6);
   } catch (e) {
     console.error('Note failed:', e);
@@ -189,7 +193,7 @@ async function addNote(id) {
 
 async function setStatus(id, status) {
   try {
-    await updateDoc(ideaDoc(id), { status, updatedAt: serverTimestamp() });
+    await sent(updateDoc(ideaDoc(id), { status, updatedAt: stamp() }));
     showNote('Moved to ' + STATUS[status].label);
     haptic(6);
   } catch (e) { console.error(e); showNote('Could not update the idea. Try again.'); }
@@ -236,7 +240,7 @@ async function quickCapture() {
   if (!title) return;
   inp.value = '';
   try {
-    await addDoc(ideasCol(), { title, description: '', category: 'Other', status: 'ideation', author: MY_NAME, noteCount: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    await add(ideasCol(), { title, description: '', category: 'Other', status: 'ideation', author: MY_NAME, noteCount: 0, createdAt: stamp(), updatedAt: stamp() });
     showNote('Idea captured'); haptic(8);
   } catch (e) { console.error(e); inp.value = title; showNote('Could not save the idea. Try again.'); }
 }
@@ -285,10 +289,10 @@ async function saveIdea() {
   btn.disabled = true;
   try {
     if (editingId) {
-      await updateDoc(ideaDoc(editingId), { title, description, category: formCat, updatedAt: serverTimestamp() });
+      await sent(updateDoc(ideaDoc(editingId), { title, description, category: formCat, updatedAt: stamp() }));
       showNote('Idea updated');
     } else {
-      await addDoc(ideasCol(), { title, description, category: formCat, status: formStatus, author: MY_NAME, noteCount: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      await add(ideasCol(), { title, description, category: formCat, status: formStatus, author: MY_NAME, noteCount: 0, createdAt: stamp(), updatedAt: stamp() });
       showNote('Idea added');
     }
     haptic(8);
@@ -312,7 +316,7 @@ function confirmDelete(id) {
   sheet.querySelector('#id-go').onclick = async () => {
     closeSheet('idea-del');
     try {
-      await deleteDoc(ideaDoc(id));
+      await sent(deleteDoc(ideaDoc(id)));
       expanded.delete(id); delete drafts[id];
       if (noteUnsubs[id]) { try { noteUnsubs[id](); } catch (e) {} delete noteUnsubs[id]; delete notesByIdea[id]; }
       showNote('Idea deleted');

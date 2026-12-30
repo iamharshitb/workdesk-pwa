@@ -10,7 +10,7 @@
 <script>/* set the skin before first paint (js/theme.js owns the rest) */(function(){var c='theme-light';try{var m=localStorage.getItem('wd_look')||(localStorage.getItem('wd_mode')==='dark'?'dark':'light');if(m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))c='theme-dark';}catch(e){}document.documentElement.classList.add(c);})();</script>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/themes.css?v=20261231">
-<link rel="stylesheet" href="css/ui.css?v=20261231">
+<link rel="stylesheet" href="css/ui.css?v=20270101">
 <link rel="icon" href="icons/favicon.ico?v=2" sizes="32x32 48x48">
 <link rel="icon" href="icons/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
@@ -813,6 +813,7 @@ import { onUserReady, onTasksChanged, getMembers, updateTask, deleteTask as fbDe
 import { initTheme, toggleThemePanel } from './js/theme.js';
 import { openSheet, closeSheet, sheetBody, showUndo, glyphSVG, ICON, STATUS_LABEL, profileSheetHTML, dayMonth, starOf } from './js/ui.js';
 import { pieHTML, heroHTML } from './js/pulse.js';
+import './js/offline.js';
 import { initAudio, playTimerDone, playTaskAssigned, playMarkDone, playReopen, toggleMute, getMuted } from './js/sounds.js';
 
 let tasks = [], members = [];
@@ -1182,6 +1183,7 @@ window.confirmWelcome = () => {
 };
 
 // BOOTSTRAP
+let _saveReset = updateTask;
 onUserReady(async () => {
   // Ask for name first (before listener fires so renderAll has MY_NAME)
   if (!MY_NAME) {
@@ -1193,12 +1195,13 @@ onUserReady(async () => {
   members = await getMembers();
 
   // Real-time task listener — fires immediately + on every change
-  onTasksChanged(({ tasks: liveTasks, changes }) => {
+  onTasksChanged(({ tasks: liveTasks, changes, live, catchUp, hold }) => {
     tasks = liveTasks; _tasksReady = true;
-    rolloverRoutines(tasks, updateTask);   // a new week: routines come back as to do
+    _saveReset = live === false && hold ? hold : updateTask;   // from the saved copy a reset is shown, not written
+    rolloverRoutines(tasks, _saveReset);   // a new week: routines come back as to do
 
     // Check for newly added tasks that include this user
-    changes.forEach(({ type, task }) => {
+    if (!catchUp) changes.forEach(({ type, task }) => {
       if (type === 'added') {
         const assignedToMe = MY_NAME &&
           (task.members || []).some(m => m.name.toLowerCase() === MY_NAME.toLowerCase());
@@ -1253,7 +1256,7 @@ function updateWorldClock() {
   if (b) b.textContent = hm('Europe/Berlin');
   if (d) d.textContent = now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long' }).replace(',', '');
   const ds = localDateStr(now);
-  if (ds !== todayStr && tasks.length) { rolloverRoutines(tasks, updateTask); renderAll(); }   // midnight rolled over: late/today change
+  if (ds !== todayStr && tasks.length) { rolloverRoutines(tasks, _saveReset); renderAll(); }   // midnight rolled over: late/today change
 }
 updateWorldClock();
 setInterval(updateWorldClock, 30000);
@@ -2748,11 +2751,11 @@ function renderCommentSection(taskId, container) {
 
   // Unsubscribe previous listener if any
   if (commentUnsubs[taskId]) { commentUnsubs[taskId](); }
-  commentUnsubs[taskId] = onCommentsChanged(taskId, (comments) => {
+  commentUnsubs[taskId] = onCommentsChanged(taskId, (comments, net) => {
     const list = document.getElementById('clist-' + taskId);
     if (!list) return;
     if (!comments.length) {
-      list.innerHTML = '<div class="wd-hint" style="margin:0 0 8px">No notes yet</div>';
+      list.innerHTML = '<div class="wd-hint" style="margin:0 0 8px">' + (net?.live === false ? 'Notes show here once you are online' : 'No notes yet') + '</div>';
       return;
     }
     list.innerHTML = comments.map(cm => {

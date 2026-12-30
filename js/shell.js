@@ -6,6 +6,7 @@
 import { initTheme } from './theme.js';
 import { initAudio, getMuted, toggleMute } from './sounds.js';
 import { openSheet, profileSheetHTML, initials, ICON } from './ui.js';
+import './offline.js';
 
 const myName = () => localStorage.getItem('wd_myname') || '';
 

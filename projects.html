@@ -14,7 +14,7 @@
 <script>/* set the skin before first paint (js/theme.js owns the rest) */(function(){var c='theme-light';try{var m=localStorage.getItem('wd_look')||(localStorage.getItem('wd_mode')==='dark'?'dark':'light');if(m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))c='theme-dark';}catch(e){}document.documentElement.classList.add(c);})();</script>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/themes.css?v=20261231">
-<link rel="stylesheet" href="css/ui.css?v=20261231">
+<link rel="stylesheet" href="css/ui.css?v=20270101">
 </head>
 <body class="prj-page">
 <div class="wd-page" id="main" role="main">
@@ -44,7 +44,8 @@
 <script type="module">
 import { onUserReady, WORKSPACE_ID, onTasksChanged, getProjects, setProjectComplete, reopenProject, updateTask } from './js/firebase.js';
 import { getApps } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { getFirestore, collection, doc, setDoc, deleteDoc, getDocs, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+import { getFirestore, collection, doc, setDoc, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+import { sent, readDocs, isOffline } from './js/net.js';
 import { initShell } from './js/shell.js';
 import { esc, initials, ICON, glyphSVG, STATUS_LABEL, openSheet, closeSheet, sheetBody, showUndo, showNote, localDateStr, dayDiff, dueLabel, dayMonth, projHue, PRIO_LABEL, starOf } from './js/ui.js';
 import { pieHTML, heroHTML } from './js/pulse.js';
@@ -101,7 +102,7 @@ onUserReady(async () => {
 });
 
 async function loadProjectMeta() {
-  const snap = await getDocs(metaCol());
+  const snap = await readDocs(metaCol());
   const out = {};
   snap.forEach(d => { out[d.id] = d.data(); });
   projectMeta = out;
@@ -521,11 +522,11 @@ async function saveProjectForm() {
   const creating = !editingName;
   btn.disabled = true; btn.textContent = 'Saving…';
   try {
-    await setDoc(metaDoc(k), {
+    await sent(setDoc(metaDoc(k), {
       name, description, targetDate,
       updatedAt: serverTimestamp(),
       ...(creating ? { createdAt: serverTimestamp() } : {}),
-    }, { merge: true });
+    }, { merge: true }));
   } catch (e) {
     console.error('Project save failed:', e);
     btn.disabled = false; btn.textContent = creating ? 'Create project' : 'Save changes';
@@ -585,7 +586,7 @@ async function undoMerge(before, show) {
     if (back.some(r => r.status === 'rejected')) throw new Error('tasks');
     for (const n of names) {
       const k = keyFor(n);
-      if (before.meta[n]) await setDoc(metaDoc(k), before.meta[n]); else await deleteDoc(metaDoc(k));
+      if (before.meta[n]) await sent(setDoc(metaDoc(k), before.meta[n])); else await sent(deleteDoc(metaDoc(k)));
       const d = before.done[n];
       if (d) await setProjectComplete(n, d.completedMonth || localDateStr().slice(0, 7));
       else if (projectsData[k]) await reopenProject(n);
@@ -610,6 +611,7 @@ async function undoMerge(before, show) {
 // sources: names to combine; target: the name that remains (new or one of the sources).
 // description / targetDate: pass to set them on the merged project, leave undefined to keep its own.
 async function mergeProjects(sources, targetRaw, { description, targetDate } = {}) {
+  if (needsNet()) return false;
   const src = [...new Set(sources)];
   let target = String(targetRaw || '').trim();
   const same = src.find(n => n.toLowerCase() === target.toLowerCase());
@@ -643,8 +645,8 @@ async function mergeProjects(sources, targetRaw, { description, targetDate } = {
     group: '',
   };
   try {
-    await setDoc(metaDoc(tk), { ...meta, updatedAt: serverTimestamp(), ...(own.createdAt ? {} : { createdAt: serverTimestamp() }) }, { merge: true });
-    await Promise.all(gone.map(n => deleteDoc(metaDoc(keyFor(n)))));
+    await sent(setDoc(metaDoc(tk), { ...meta, updatedAt: serverTimestamp(), ...(own.createdAt ? {} : { createdAt: serverTimestamp() }) }, { merge: true }));
+    await Promise.all(gone.map(n => sent(deleteDoc(metaDoc(keyFor(n))))));
     for (const n of gone) if (projectsData[keyFor(n)]) await reopenProject(n);
   } catch (e) {
     console.error('Merge failed:', e);
@@ -710,7 +712,10 @@ function fillSummary() {
   const n = allTasks.filter(t => org.sel.has(t.project) && t.project !== name).length;
   el.innerHTML = `<b>${plural(n, 'task', 'tasks')}</b> will be renamed${name ? ' to “' + esc(name) + '”' : ''}. Home, Add and Reports all use the new name. You can undo for 8 seconds after merging.`;
 }
+// Combining renames every task and deletes the old projects for good, so it only runs on fresh data.
+const needsNet = () => { if (!isOffline()) return false; showNote('Combining needs a connection. Try again when you are online.', 3600); return true; };
 window.openOrganise = (preselect, suggestedName) => {
+  if (needsNet()) return;
   const sel = new Set((Array.isArray(preselect) ? preselect : []).filter(n => activeNames().includes(n)));
   org = { step: 'pick', sel, name: suggestedName || '', desc: '', target: '' };
   const sheet = openSheet('prj-org', organiseHTML());
@@ -759,6 +764,7 @@ window.openOrganise = (preselect, suggestedName) => {
 
 // ── merge into… (from one project's page) ──────────────────────────────────
 window.openMergeInto = () => {
+  if (needsNet()) return;
   const from = activeProject;
   if (!from) return;
   const first = n => normWord(n.trim().split(/\s+/)[0] || '');
