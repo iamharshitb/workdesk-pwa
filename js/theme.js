@@ -1,5 +1,5 @@
 // ── WorkDesk Theme System ─────────────────────────────────────────────────
-// Two skins — Fair copy (light) and Azure (dark) — and a mode that picks
+// One look in two tones (light, dark) and a mode that picks
 // between them: 'light', 'dark', or 'auto' (follow the device).
 //
 // The resolved skin is a class on <html> (`theme-light` / `theme-dark`); all
@@ -9,8 +9,8 @@
 // removed.
 
 export const THEMES = [
-  { id: 'light', name: 'Light', sub: 'Fair copy',  bg: '#FFFFFF' },
-  { id: 'dark',  name: 'Dark',  sub: 'Azure',      bg: '#00000C' },
+  { id: 'light', name: 'Light', sub: 'Grey canvas', bg: '#E3E1E6' },
+  { id: 'dark',  name: 'Dark',  sub: 'Charcoal',    bg: '#17191C' },
 ];
 export const MODES = [
   { id: 'light', name: 'Light' },

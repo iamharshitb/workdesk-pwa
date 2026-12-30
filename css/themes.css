@@ -1,135 +1,122 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   WORKDESK THEMES — two skins, one structure
+   WORKDESK THEMES: Pulse, one look in two tones
 
-   Fair copy  (light)  Hanken Grotesk · paper white, ink, hairlines.
-                       Shape is status, colour is project, red only means late.
-   Azure      (dark)   Plus Jakarta Sans · midnight page, navy cards, one blue
-                       glow at the top, a glass hero. Blue means "do" or
-                       "selected"; white means "done". Dashed means empty.
-                       The only other colour is coral, and only ever for "late".
+   Light  grey canvas, white cards, slate ink.
+   Dark   charcoal canvas, slate cards, near-white ink.
+   Both   one orange. It marks the page you are on, the one thing that matters
+          most on a screen, and late work (which always says so in words).
 
-   How it applies: js/theme.js puts `theme-light` or `theme-dark` on <html>
-   (Auto picks one from the OS setting). Light is also the :root default so the
-   first paint is never unstyled. Load order stays style.css → themes.css; this
-   file only re-points tokens and adds a thin layer of overrides, so the pages
-   that still use the old components keep working.
+   js/theme.js puts `theme-light` or `theme-dark` on <html> (Auto follows the
+   device). Light is also the :root default. The two differ in the tokens below
+   and nowhere else: css/ui.css never names a theme.
+   Load order: style.css, themes.css, ui.css.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300..700&family=Plus+Jakarta+Sans:wght@400..800&display=swap');
+/* self-hosted, so the app looks the same offline and on filtered networks */
+@font-face { font-family: 'Roboto'; src: url('../fonts/roboto-latin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Doto'; src: url('../fonts/doto-digits.woff2') format('woff2'); font-weight: 900; font-display: swap; }
 
-/* ── FAIR COPY · light ─────────────────────────────────────────────────── */
+/* ── LIGHT ─────────────────────────────────────────────────────────────── */
 :root,
 html.theme-light {
   color-scheme: light;
 
   /* surfaces */
-  --bg:      #FFFFFF;   /* paper  */
-  --bg2:     #F5F7FA;   /* mist   */
-  --bg3:     #EBEFF5;   /* pressed / active */
-  --panel:   #FFFFFF;
-  --border:  #E3E7EE;   /* rule   */
-  --border2: #CBD2DE;
+  --bg:      #E3E1E6;   /* canvas */
+  --card:    #FBFAFD;
+  --bg2:     #FBFAFD;   /* card, under its older name */
+  --bg3:     #EDEBF0;   /* a quiet fill on a card */
+  --mid:     #C8C6CC;   /* the grey tile */
+  --panel:   #FBFAFD;
+  --border:  #E6E4EA;   /* hairline inside a card */
+  --border2: #C8C6CC;
 
-  /* text — ink, pencil, and a lighter pencil that still clears 4.5:1 */
-  --text:    #1F2B47;
-  --text2:   #5C6883;
-  --text3:   #647089;
+  --text:    #2C3035;
+  --text2:   #5B5F66;
+  --text3:   #5B5F66;
 
-  /* accent: ink. Colour is reserved for projects (glyphs) and for "late". */
-  --neon:    #1F2B47;
-  --neon2:   #5C6883;
-  --red:     #D4332B;   /* red pen: late, destructive */
-  --amber:   #9A5C08;   /* text-grade amber/green so tags stay readable */
-  --green:   #217A53;
-  --purple:  #6A4BD0;
+  /* the one accent */
+  --hot:     #FF4A1F;   /* icons, pies, marks: never behind or as small text */
+  --fill:    #DD3707;   /* orange blocks that carry white text (4.5:1) */
+  --pale:    #EBC5BF;   /* the empty part of a pie */
+  --late:    #B32B03;   /* orange as text */
+  --red:     #B32B03;
 
-  /* project hues — used for status glyphs and dots only */
-  --hue-blue:   #2F6FED;
-  --hue-amber:  #C77D0A;
-  --hue-fern:   #2E9A6B;
-  --hue-violet: #7A5AE0;
+  /* selected: pills, chips, switches */
+  --sel:     #2C3035;
+  --on-sel:  #FFFFFF;
+  /* the floating bar */
+  --slab:     #2C3035;
+  --slab-off: #A9ABB0;
 
-  /* semantic roles used by css/ui.css */
-  --late:     #D4332B;
-  --on-accent:#FFFFFF;
-  --chk:      #FFFFFF;
-  --focus:    #2F6FED;
-  --scrim:    rgba(31,43,71,.38);
+  --neon:    #2C3035;
+  --neon2:   #5B5F66;
+  --blue:    #2C3035;
+  --amber:   #7A4B00;
+  --green:   #1F6B49;
+  --purple:  #55489C;
+  --hue-blue: #2C3035; --hue-amber: #2C3035; --hue-fern: #2C3035; --hue-violet: #2C3035;
 
-  /* type */
-  --sans: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --doto: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --on-accent: #FFFFFF;
+  --chk:       #FFFFFF;
+  --focus:     #2C3035;
+  --scrim:     rgba(28,30,34,.46);
+  --glass-bg:  #FBFAFD;
+  --nav-bg:    #2C3035;
 
   /* shape */
-  --r:    10px;
-  --rr:   14px;
-  --rrr:  22px;
-  --pill: 999px;
-  --sheet-r: 22px;
+  --r: 14px; --rr: 22px; --rrr: 26px; --pill: 999px; --sheet-r: 32px;
 
-  /* depth: hairlines, not shadows */
-  --shadow-card:     none;
-  --shadow-elevated: 0 18px 44px rgba(31,43,71,.16);
-  --shadow-neon:     none;
-  --glass-bg:   rgba(255,255,255,.92);
-  --glass-blur: blur(16px);
-  --glass-edge: none;
-  --nav-bg:     rgba(255,255,255,.94);
+  /* no shadows: depth is card on canvas */
+  --shadow-card: none; --shadow-elevated: none; --shadow-neon: none;
+  --glass-blur: none; --glass-edge: none;
+
+  /* type: Roboto does the work, Doto draws the one dotted number per page */
+  --sans: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --doto: 'Doto', 'Roboto', system-ui, sans-serif;
 }
 
-/* ── AZURE · dark ──────────────────────────────────────────────────────── */
+/* ── DARK ──────────────────────────────────────────────────────────────── */
 html.theme-dark {
   color-scheme: dark;
 
-  /* Azure: midnight page, navy cards, a blue glow that lives at the top only */
-  --bg:      #00000C;
-  --bg2:     #171D3D;   /* cards, sheets */
-  --bg3:     #222A52;   /* chips, toggles that are off */
-  --panel:   #171D3D;
-  --border:  #262E5C;
-  --border2: #38427A;
+  --bg:      #17191C;
+  --card:    #26292E;
+  --bg2:     #26292E;
+  --bg3:     #363A41;
+  --mid:     #43474F;
+  --panel:   #26292E;
+  --border:  #363A41;
+  --border2: #4C515A;
 
-  --text:    #FFFFFF;
-  --text2:   #A9B2D6;
-  --text3:   #8590BC;
+  --text:    #F1EFF4;
+  --text2:   #B0B2B9;
+  --text3:   #B0B2B9;
 
-  --neon:    #5C93F5;   /* blue for text, icons and strokes on navy */
-  --blue:    #2F6FE0;   /* blue fills that carry white text */
-  --neon2:   #A9B2D6;
-  --red:     #FF9E8F;
+  --pale:    #5A3229;
+  --late:    #FF8E70;
+  --red:     #FF8E70;
+
+  --sel:     #F1EFF4;
+  --on-sel:  #17191C;
+  --slab:     #2F333A;
+  --slab-off: #9A9DA5;
+
+  --neon:    #F1EFF4;
+  --neon2:   #B0B2B9;
+  --blue:    #F1EFF4;
   --amber:   #F2D58A;
   --green:   #8FE0B5;
   --purple:  #B7A8FF;
+  --hue-blue: #F1EFF4; --hue-amber: #F1EFF4; --hue-fern: #F1EFF4; --hue-violet: #F1EFF4;
 
-  --hue-blue:   #A9B2D6;
-  --hue-amber:  #A9B2D6;
-  --hue-fern:   #A9B2D6;
-  --hue-violet: #A9B2D6;
-
-  --late:     #FF9E8F;  /* coral, and only ever for "late" */
-  --on-accent:#FFFFFF;
-  --chk:      #171D3D;
-  --focus:    #FFFFFF;
-  --scrim:    rgba(0,0,12,.58);
-
-  --sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --doto: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-
-  --r:    14px;
-  --rr:   22px;
-  --rrr:  26px;
-  --pill: 999px;
-  --sheet-r: 30px;
-
-  --shadow-card:     none;
-  --shadow-elevated: none;
-  --shadow-neon:     none;
-  --glass-bg:   rgba(23,29,61,.9);
-  --glass-blur: blur(18px);
-  --glass-edge: none;
-  --nav-bg:     #080815;
+  --on-accent: #17191C;
+  --chk:       #26292E;
+  --focus:     #F1EFF4;
+  --scrim:     rgba(0,0,0,.6);
+  --glass-bg:  #26292E;
+  --nav-bg:    #2F333A;
 }
 
 /* ── BASE ──────────────────────────────────────────────────────────────── */
@@ -140,7 +127,6 @@ body {
   font-family: var(--sans);
   font-variant-numeric: tabular-nums;
 }
-html.theme-dark body { background: transparent; }
 html.theme-dark ::-webkit-scrollbar-thumb { background: var(--border2); }
 
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
